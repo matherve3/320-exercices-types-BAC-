@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <title>320 Exercices type BAC · Terminale</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        :root {
+            --bg: #0a0a1a;
+            --surface: #13132b;
+            --surface2: #1a1a35;
+            --primary: #f97316;
+            --primary-light: #fb923c;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #2d2d5e;
+            --success: #10b981;
+            --danger: #ef4444;
+            --gold: #fbbf24;
+            --radius: 16px;
+            --radius-sm: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            background-image: radial-gradient(ellipse at 20% 30%, rgba(249, 115, 22, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+            font-family: 'Inter', system-ui, sans-serif;
+            min-height: 100vh; display: flex; justify-content: center; padding: 1rem;
+        }
+        .container {
+            width: 100%; max-width: 950px; background: var(--surface); border-radius: 28px;
+            border: 1px solid var(--border); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            padding: 2rem 1.5rem; margin: 1rem 0;
+        }
+        h1 { text-align: center; font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--primary-light); margin-bottom: 0.3rem; }
+        .subtitle { text-align: center; color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.85rem; }
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin-bottom: 1.5rem; }
+        .filter-btn {
+            background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+            padding: 0.35rem 0.8rem; border-radius: 20px; font-size: 0.75rem; cursor: pointer; transition: all 0.2s;
+        }
+        .filter-btn.active, .filter-btn:hover { background: var(--primary); color: #000; border-color: var(--primary); font-weight: 600; }
+        .exercise-card {
+            background: var(--surface2); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem;
+            border: 1px solid var(--border); border-left: 4px solid var(--primary);
+        }
+        .exercise-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 0.6rem; }
+        .exercise-text { color: var(--text-secondary); line-height: 1.7; margin-bottom: 1rem; }
+        .question-block {
+            background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); padding: 0.9rem 1rem;
+            margin-bottom: 0.8rem; border-left: 3px solid var(--primary);
+        }
+        .select-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+        .custom-dropdown { position: relative; min-width: 220px; }
+        .dropdown-btn {
+            background: var(--surface); color: var(--text); border: 1px solid var(--border);
+            border-radius: 10px; padding: 0.45rem 0.9rem; font-size: 0.85rem; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; width: 100%;
+        }
+        .dropdown-btn:disabled { opacity: 0.6; cursor: default; }
+        .dropdown-options {
+            position: absolute; top: 100%; left: 0; right: 0; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 10px; margin-top: 4px; z-index: 10;
+            display: none; max-height: 180px; overflow-y: auto;
+        }
+        .dropdown-options.show { display: block; }
+        .dropdown-option {
+            padding: 0.4rem 0.9rem; cursor: pointer; display: block; width: 100%; text-align: left;
+            background: transparent; border: none; color: var(--text); font-size: 0.85rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .dropdown-option:hover { background: rgba(255,255,255,0.05); }
+        .validate-btn {
+            background: var(--primary); color: #000; border: none; padding: 0.45rem 1rem;
+            border-radius: 20px; font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: 0.2s;
+        }
+        .validate-btn:hover { background: var(--primary-light); }
+        .validate-btn:disabled { opacity: 0.5; cursor: default; }
+        .feedback {
+            margin-top: 0.6rem; font-size: 0.85rem; line-height: 1.5;
+            background: rgba(255,255,255,0.05); border-radius: 10px; padding: 0.6rem 1rem;
+            border: 1px solid var(--border);
+        }
+        .feedback .correct { color: #10b981; font-weight: 600; }
+        .feedback .incorrect { color: #ef4444; font-weight: 600; }
+        .feedback .explanation { margin-top: 0.4rem; color: var(--text-secondary); }
+        .copyright { text-align: center; margin-top: 2rem; font-size: 0.7rem; color: var(--text-secondary); opacity: 0.7; }
+        .score-float {
+            position: fixed; top: 20px; right: 20px; width: 75px; height: 75px; border-radius: 50%;
+            background: white; border: 3px solid #e53e3e; display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 1.3rem; color: #e53e3e; box-shadow: 0 0 20px rgba(229,62,62,0.5); z-index: 100;
+        }
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
+            z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-box {
+            background: var(--surface); border-radius: 24px; border: 1px solid var(--gold);
+            padding: 2rem 2rem; text-align: center; max-width: 400px; width: 90%;
+            box-shadow: 0 0 40px rgba(251,191,36,0.6); animation: popIn 0.3s ease;
+        }
+        @keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-emoji { font-size: 3rem; margin-bottom: 0.5rem; }
+        .modal-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--gold); margin-bottom: 0.5rem; }
+        .modal-score { font-size: 2rem; font-weight: 900; color: white; margin: 0.8rem 0; }
+        .modal-message { color: var(--text-secondary); margin-bottom: 1.2rem; }
+        .modal-btn {
+            background: var(--primary); color: #000; border: none; padding: 0.6rem 1.5rem;
+            border-radius: 30px; font-weight: 700; font-size: 0.9rem; cursor: pointer; margin: 0.3rem; transition: 0.2s;
+        }
+        .modal-btn:hover { background: var(--primary-light); }
+        .modal-btn.secondary { background: transparent; border: 2px solid var(--primary); color: var(--text); }
+        .central-msg {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9); border: 2px solid var(--gold); border-radius: 20px;
+            padding: 1.2rem 2rem; text-align: center; font-size: 1.15rem; font-weight: 700;
+            color: var(--gold); z-index: 200; opacity: 0; pointer-events: none;
+            animation: sparkle 4s ease-out forwards;
+            box-shadow: 0 0 35px rgba(251,191,36,0.8), 0 0 70px rgba(251,191,36,0.4);
+        }
+        @keyframes sparkle {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+            8% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+            12% { transform: translate(-50%, -50%) scale(1); }
+            85% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+        }
+        .central-msg::before {
+            content: "✨"; position: absolute; top: -25px; left: 50%; transform: translateX(-50%);
+            font-size: 2rem; animation: twinkle 0.4s infinite alternate;
+        }
+        @keyframes twinkle {
+            from { opacity: 0.4; transform: translateX(-50%) scale(0.7); }
+            to { opacity: 1; transform: translateX(-50%) scale(1.3); }
+        }
+        .invite-message { color: var(--success); text-align: center; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🧠 320 Exercices type BAC</h1>
+    <p class="subtitle">20 questions par leçon · Bilan automatique · Explications détaillées</p>
+    <div class="filter-bar" id="filterBar"></div>
+    <div id="exercisesContainer"></div>
+    <p class="copyright">©️ MATHERVE · 320 Exercices type BAC Terminale</p>
+</div>
+<div class="score-float" id="scoreFloat">0/20</div>
+<div class="central-msg" id="centralMessage"></div>
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+        <div class="modal-emoji" id="modalEmoji">🏆</div>
+        <div class="modal-title" id="modalTitle">Leçon terminée !</div>
+        <div class="modal-score" id="modalScore">0/20</div>
+        <div class="modal-message" id="modalMessage"></div>
+        <button class="modal-btn" id="modalContinue">Changer de leçon</button>
+        <button class="modal-btn secondary" id="modalRetry">Recommencer cette leçon</button>
+    </div>
+</div>
+
+<script>
+(function() {
+    const categories = [
+        "Les limites", "Limite et continuité", "Barycentre", "Divisibilité dans ℤ",
+        "Dérivabilité et Étude de fonction", "Géométrie analytique de l'espace",
+        "Primitives", "Coniques", "Fonctions logarithmes",
+        "Fonction exponentielle et fonction puissance", "PPCM et PGCD",
+        "Nombre complexe et géométrie du plan", "Isométrie du plan",
+        "Calcul intégral", "Similitudes directes", "Équations différentielles"
+    ];
+
+    function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+    function gcd(x, y) { while (y) { [x, y] = [y, x % y]; } return x; }
+    function lcm(x, y) { return (x * y) / gcd(x, y); }
+    function shuffleOptions(options, correctIdx) {
+        const indexed = options.map((opt, i) => ({ opt, i }));
+        shuffle(indexed);
+        return { options: indexed.map(item => item.opt), correctIdx: indexed.findIndex(item => item.i === correctIdx) };
+    }
+
+    // Banque de questions complète (identique aux versions précédentes, sauf la correction sur "Fonctions logarithmes")
+    const questionBank = {
+        "Les limites": [
+            {t:"Forme indéterminée avec racine", txt: (i)=>`$\\lim_{x\\to 1}\\frac{\\sqrt{x+${i+2}}-\\sqrt{${i+3}}}{x-1}$`, opts: (i)=>[`$${(1/(2*Math.sqrt(i+3))).toFixed(3)}$`,`$1$`,`$+\\infty$`], cor:0, exp:(i)=>`Multipliez par la quantité conjuguée.`},
+            {t:"Limite avec exponentielles imbriquées", txt: (i)=>`$\\lim_{x\\to+\\infty} \\ln(e^{x}+${i+2}) - x$`, opts: (i)=>[`$0$`,`$+\\infty$`,`$${i+2}$`], cor:0, exp:"Factorisez $e^x$ dans le logarithme."},
+            {t:"Croissance comparée logarithmique", txt: (i)=>`$\\lim_{x\\to+\\infty}\\frac{\\ln(x^{${i+2}})}{x^{1/${Math.floor(i/2)+2}}}$`, opts: (i)=>[`$0$`,`$+\\infty$`,`$1$`], cor:0, exp:"$\\ln(x^a)=a\\ln x$, le dénominateur l'emporte."},
+            {t:"Asymptote oblique trompeuse", txt: (i)=>`La droite $y = ${i+2}x + ${Math.floor(i*1.5)+1}$ est asymptote à $f(x)=\\frac{${i+2}x^2+${Math.floor(i*1.5)+1}x+${Math.floor(i/2)+2}}{x+1}$ en $+\\infty$ ?`, opts: (i)=>[`Faux`,`Vrai`,`On ne peut pas savoir`], cor:0, exp:(i)=>`Effectuez la division, l'asymptote est $y=${i+2}x+${Math.floor(i*1.5)+1 - (i+2)}$.`},
+            {t:"Limite d'une suite implicite", txt: (i)=>`$u_n = \\sqrt{n^2+${i+2}n} - n$. $\\lim u_n$`, opts: (i)=>[`$${((i+2)/2).toFixed(1)}$`,`$0$`,`$+\\infty$`], cor:0, exp:"Multipliez par la quantité conjuguée."},
+            {t:"Limite à gauche de $e^{1/x}$", txt: ()=>`$\\lim_{x\\to 0^-} e^{1/x}$`, opts: ()=>[`$0$`,`$+\\infty$`,`$1$`], cor:0, exp:"Quand $x\\to 0^-$, $1/x\\to -\\infty$, donc $e^{1/x}\\to 0$."},
+            {t:"Limite de $x\\sin(1/x)$", txt: ()=>`$\\lim_{x\\to 0} x\\sin(1/x)$`, opts: ()=>[`$0$`,`N'existe pas`,`$1$`], cor:0, exp:"$|\\sin(1/x)|\\le 1$, donc $|x\\sin(1/x)|\\le |x|\\to 0$."},
+            {t:"Théorème des gendarmes", txt: ()=>`$\\lim_{x\\to+\\infty}\\frac{\\cos x}{x}$`, opts: ()=>[`$0$`,`$1$`,`N'existe pas`], cor:0, exp:"$-1\\le \\cos x\\le 1$, donc $-1/x\\le f(x)\\le 1/x\\to 0$."},
+            {t:"Limite infinie avec exponentielle", txt: ()=>`$\\lim_{x\\to+\\infty} (x - e^x)$`, opts: ()=>[`$-\\infty$`,`$+\\infty$`,`$0$`], cor:0, exp:"L'exponentielle domine."},
+            {t:"Limite de $\\frac{\\ln x}{x-1}$ en 1", txt: ()=>`$\\lim_{x\\to 1}\\frac{\\ln x}{x-1}$`, opts: ()=>[`$1$`,`$0$`,`$+\\infty$`], cor:0, exp:"Taux d'accroissement de $\\ln$ en 1."},
+            {t:"Limite de $(1+1/x)^x$", txt: ()=>`$\\lim_{x\\to+\\infty} (1+\\frac{1}{x})^x$`, opts: ()=>[`$e$`,`$1$`,`$+\\infty$`], cor:0, exp:"Définition de $e$."},
+            {t:"Limite de $x^2 e^{-x}$", txt: ()=>`$\\lim_{x\\to+\\infty} x^2 e^{-x}$`, opts: ()=>[`$0$`,`$+\\infty$`,`$1$`], cor:0, exp:"Croissance comparée."},
+            {t:"Limite de $\\ln(1+x)/x$", txt: ()=>`$\\lim_{x\\to 0} \\frac{\\ln(1+x)}{x}$`, opts: ()=>[`$1$`,`$0$`,`$+\\infty$`], cor:0, exp:"Limite classique."},
+            {t:"Asymptote horizontale", txt: (i)=>`$f(x)=\\frac{2x+1}{x-${i+2}}$ a une asymptote horizontale en $+\\infty$ d'équation ?`, opts: ()=>[`$y=2$`,`$y=0$`,`$y=1$`], cor:0, exp:"Limite = 2."},
+            {t:"Limite de $\\frac{\\sin(\\sqrt{x})}{\\sqrt{x}}$", txt: ()=>`$\\lim_{x\\to 0}\\frac{\\sin(\\sqrt{x})}{\\sqrt{x}}$`, opts: ()=>[`$1$`,`$0$`,`$+\\infty$`], cor:0, exp:"Poser $u=\\sqrt{x}\\to 0$."},
+            {t:"Limite de $\\frac{e^x-1}{x}$", txt: ()=>`$\\lim_{x\\to 0}\\frac{e^x-1}{x}$`, opts: ()=>[`$1$`,`$0$`,`$+\\infty$`], cor:0, exp:"Nombre dérivé de $e^x$ en 0."},
+            {t:"Limite de $x^x$ en $0^+$", txt: ()=>`$\\lim_{x\\to 0^+} x^x$`, opts: ()=>[`$1$`,`$0$`,`$+\\infty$`], cor:0, exp:"$x^x = e^{x\\ln x}$ et $x\\ln x\\to 0$."},
+            {t:"Limite de $\\frac{\\tan x}{x}$", txt: ()=>`$\\lim_{x\\to 0}\\frac{\\tan x}{x}$`, opts: ()=>[`$1$`,`$0$`,`$+\\infty$`], cor:0, exp:"$\\tan x = \\sin x/\\cos x$."},
+            {t:"Limite infinie d'un polynôme", txt: (i)=>`$\\lim_{x\\to+\\infty} (-${i+2}x^3 + ${Math.floor(i*1.5)+1}x^2)$`, opts: ()=>[`$-\\infty$`,`$+\\infty$`,`$0$`], cor:0, exp:"Le terme dominant est $-ax^3$."},
+            {t:"Somme télescopique", txt: ()=>`$\\lim_{n\\to+\\infty}\\sum_{k=1}^n \\frac{1}{k(k+1)}$`, opts: ()=>[`$1$`,`$0$`,`$+\\infty$`], cor:0, exp:"$\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$."}
+        ],
+        "Limite et continuité": [
+            {t:"Prolongement de $\\sin(ax)/x$", txt: (i)=>`$f(x)=\\frac{\\sin(${i+2}x)}{x}$ pour $x\\neq 0$, prolongement en 0 ?`, opts: (i)=>[`$${i+2}$`,`$0$`,`$1$`], cor:0, exp:(i)=>`$\\lim_{x\\to 0} \\frac{\\sin(ax)}{x}=a$.`},
+            {t:"TVI non monotone", txt: (i)=>`$f(x)=x^3-${i+2}x+\\sin x$ sur $[0,\\pi]$ s'annule-t-elle ?`, opts: ()=>[`Oui`,`Non`,`On ne peut pas savoir`], cor:0, exp:"$f(0)=0$."},
+            {t:"Discontinuité de première espèce", txt: ()=>`$f(x)=\\frac{x}{|x|}$ pour $x\\neq 0$, $f(0)=0$, continue en 0 ?`, opts: ()=>[`Non`,`Oui`,`Seulement à droite`], cor:0, exp:"Limites à gauche et à droite différentes."},
+            {t:"Fonction continue nulle part dérivable", txt: ()=>`Existe-t-il des fonctions continues sur $\\mathbb{R}$ nulle part dérivables ?`, opts: ()=>[`Oui (Weierstrass)`,`Non`,`Seulement sur un intervalle borné`], cor:0, exp:"Exemple classique."},
+            {t:"Point fixe sur un segment", txt: ()=>`$f$ continue de $[0,1]$ dans $[0,1]$. Alors $f$ admet un point fixe.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $f$ croissante`], cor:0, exp:"Appliquer le TVI à $g(x)=f(x)-x$."},
+            {t:"Théorème des bornes", txt: ()=>`Toute fonction continue sur un segment est bornée.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si dérivable`], cor:0, exp:"Théorème des bornes."},
+            {t:"Continuité uniforme", txt: ()=>`$f(x)=x^2$ est uniformément continue sur $[0,1]$.`, opts: ()=>[`Vrai`,`Faux`,`Non, elle est continue`], cor:0, exp:"Toute fonction continue sur un segment y est uniformément continue."},
+            {t:"Équation $f(x)=x$", txt: ()=>`Si $f$ est continue sur $[a,b]$ et $f(a)\\ge a$, $f(b)\\le b$, alors $f$ admet un point fixe.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $f$ décroissante`], cor:0, exp:"TVI sur $g(x)=f(x)-x$."},
+            {t:"Fonction $\\sin(1/x)$", txt: ()=>`La fonction $f(x)=\\sin(1/x)$ pour $x\\neq 0$ est-elle prolongeable par continuité en 0 ?`, opts: ()=>[`Non`,`Oui, par 0`,`Oui, par 1`], cor:0, exp:"Pas de limite."},
+            {t:"Continuité et valeur absolue", txt: ()=>`Si $f$ est continue, alors $|f|$ est continue.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $f$ positive`], cor:0, exp:"La valeur absolue est continue."},
+            {t:"Somme de fonctions continues", txt: ()=>`La somme de deux fonctions continues est continue.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si elles sont dérivables`], cor:0, exp:"Propriété de base."},
+            {t:"Image d'un intervalle", txt: ()=>`L'image d'un intervalle par une fonction continue est un intervalle.`, opts: ()=>[`Vrai`,`Faux`,`C'est un segment`], cor:0, exp:"Théorème."},
+            {t:"Fonction continue injective", txt: ()=>`Une fonction continue injective sur un intervalle est strictement monotone.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si dérivable`], cor:0, exp:"Théorème."},
+            {t:"Prolongement de $\\frac{1-\\cos x}{x^2}$", txt: ()=>`$f(x)=\\frac{1-\\cos x}{x^2}$ est prolongeable par continuité en 0 par :`, opts: ()=>[`$1/2$`,`$0$`,`$1$`], cor:0, exp:"Utiliser $\\cos x = 1 - x^2/2 + o(x^2)$."},
+            {t:"TVI général", txt: ()=>`Si $f$ est continue sur $[a,b]$ et $k$ entre $f(a)$ et $f(b)$, alors $f(x)=k$ a au moins une solution.`, opts: ()=>[`Vrai (TVI)`,`Faux`,`Seulement si $f$ strictement monotone`], cor:0, exp:"C'est le TVI."},
+            {t:"Continuité de la réciproque", txt: ()=>`Si $f$ est continue et bijective sur un intervalle, alors $f^{-1}$ est continue.`, opts: ()=>[`Vrai`,`Faux`,`Seulement pour les fonctions dérivables`], cor:0, exp:"Théorème de la bijection."},
+            {t:"Définition de la continuité", txt: ()=>`Si $\\lim_{x\\to a} f(x) = f(a)$, alors $f$ est continue en $a$.`, opts: ()=>[`Vrai`,`Faux`,`C'est la définition`], cor:0, exp:"Définition."},
+            {t:"Prolongement de $\\frac{\\ln(1+x)}{x}$", txt: ()=>`$f(x)=\\frac{\\ln(1+x)}{x}$ est prolongeable par continuité en 0 par :`, opts: ()=>[`$1$`,`$0$`,`$e$`], cor:0, exp:"Limite classique = 1."},
+            {t:"Fonction continue par morceaux", txt: ()=>`Une fonction continue par morceaux sur un segment est bornée.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si elle est continue`], cor:0, exp:"Théorème."},
+            {t:"Caractérisation séquentielle", txt: ()=>`Si $f$ est continue et $u_n\\to L$, alors $f(u_n)\\to f(L)$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $f$ est uniformément continue`], cor:0, exp:"Caractérisation séquentielle."}
+        ],
+        "Barycentre": [
+            {t:"Barycentre de deux points", txt: (i)=>`$G$ barycentre de $(A,${i+2})$ et $(B,${Math.floor(i*1.5)+1})$. $\\vec{AG}=$ ?`, opts: (i)=>[`$\\frac{${Math.floor(i*1.5)+1}}{${i+2+Math.floor(i*1.5)+1}}\\vec{AB}$`,`$\\frac{${i+2}}{${i+2+Math.floor(i*1.5)+1}}\\vec{AB}$`,`$\\vec{AB}$`], cor:0, exp:(i)=>`$\\vec{AG} = \\frac{b}{a+b}\\vec{AB}$.`},
+            {t:"Barycentre de trois points", txt: (i)=>{const s=i+2+Math.floor(i*1.5)+1+Math.floor(i/2)+2; return `$H$ barycentre de $(A,${i+2})$, $(B,${Math.floor(i*1.5)+1})$, $(C,${Math.floor(i/2)+2})$. $\\vec{AH}=$ ?`}, opts: (i)=>{const s=i+2+Math.floor(i*1.5)+1+Math.floor(i/2)+2; return [`$\\frac{${Math.floor(i*1.5)+1}}{${s}}\\vec{AB}+\\frac{${Math.floor(i/2)+2}}{${s}}\\vec{AC}$`,`$\\frac{${i+2}}{${s}}\\vec{AB}+\\frac{${Math.floor(i/2)+2}}{${s}}\\vec{AC}$`,`$\\frac{${Math.floor(i*1.5)+1+Math.floor(i/2)+2}}{${s}}\\vec{AB}$`]}, cor:0, exp:"Formule du barycentre."},
+            {t:"Position du barycentre", txt: ()=>`Si $G$ barycentre de $(A,2)$ et $(B,3)$, alors $G$ est :`, opts: ()=>[`Plus proche de $B$ que de $A$`,`Plus proche de $A$`,`Au milieu`], cor:0, exp:"Plus la masse est grande, plus le barycentre est proche."},
+            {t:"Coordonnées du barycentre", txt: (i)=>`$A(0,0)$, $B(${i+2},0)$, $G$ barycentre de $(A,1)$ et $(B,2)$. Abscisse de $G$ ?`, opts: (i)=>[`$${(2*(i+2)/3).toFixed(1)}$`,`$${i+2}$`,`$0$`], cor:0, exp:(i)=>`$x_G = (1*0 + 2*${i+2})/(1+2) = ${(2*(i+2)/3).toFixed(1)}$.`},
+            {t:"Alignement", txt: ()=>`Le barycentre de deux points distincts est sur la droite $(AB)$.`, opts: ()=>[`Toujours`,`Parfois`,`Jamais`], cor:0, exp:"Propriété fondamentale."},
+            {t:"Barycentre et centre de masse", txt: ()=>`Une plaque triangulaire homogène $ABC$ a son centre de masse en $G$ barycentre de $(A,1),(B,1),(C,1)$. Si on retire un petit triangle $ABD$, le nouveau centre de masse se rapproche de $C$. Vrai ?`, opts: ()=>[`Vrai`,`Faux`,`Cela dépend de $D$`], cor:0, exp:"En retirant de la masse près de $AB$, le barycentre se déplace vers le point opposé."},
+            {t:"Associativité du barycentre", txt: (i)=>{const s=i+2+Math.floor(i*1.5)+1+Math.floor(i/2)+2; return `Soit $G$ barycentre de $(A,2),(B,3)$ et $H$ barycentre de $(G,5),(C,1)$. Alors $H$ est barycentre de $(A,10),(B,15),(C,1)$. Vrai ?`}, opts: ()=>[`Vrai`,`Faux`,`C'est $(A,2),(B,3),(C,1)$`], cor:0, exp:"L'associativité donne bien $(A,10),(B,15),(C,1)$."},
+            {t:"Convexité", txt: ()=>`L'ensemble des barycentres de points d'un convexe à coefficients positifs est le convexe lui-même.`, opts: ()=>[`Vrai`,`Faux`,`Seulement pour les triangles`], cor:0, exp:"Propriété des convexes."},
+            {t:"Coordonnées barycentriques", txt: ()=>`Dans le plan, si $G$ barycentre de $(A,a),(B,b),(C,c)$ avec $a+b+c=1$, alors $G$ est le point de coordonnées barycentriques $(a,b,c)$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a,b,c>0$`], cor:0, exp:"Définition."},
+            {t:"Barycentre et homothétie", txt: ()=>`Le barycentre de $(A,a)$ et $(B,b)$ est l'image de $A$ par l'homothétie de centre $B$ et de rapport $\\frac{a}{a+b}$.`, opts: ()=>[`Faux`,`Vrai`,`C'est une translation`], cor:0, exp:"$\\vec{AG}=\\frac{b}{a+b}\\vec{AB}$ correspond à une homothétie de centre $A$."},
+            {t:"Isobarycentre d'un triangle", txt: ()=>`L'isobarycentre d'un triangle est le point de concours des médianes.`, opts: ()=>[`Vrai`,`Faux`,`C'est l'orthocentre`], cor:0, exp:"Centre de gravité."},
+            {t:"Barycentre et symétrie", txt: ()=>`Si $G$ barycentre de $(A,1)$ et $(B,-1)$, alors $G$ est :`, opts: ()=>[`Rejeté à l'infini`,`Le symétrique de $A$ par rapport à $B$`,`Le milieu de $AB$`], cor:0, exp:"Somme des coefficients nulle."},
+            {t:"Fonction vectorielle de Leibniz", txt: (i)=>`Soit $f(M)=2\\vec{MA}+3\\vec{MB}$. $f(M)=\\vec{0}$ équivaut à :`, opts: ()=>[`$M$ est le barycentre de $(A,2),(B,3)$`,`$M$ est le milieu de $AB$`,`Aucun point`], cor:0, exp:"Définition du barycentre."},
+            {t:"Barycentre dans l'espace", txt: ()=>`Dans l'espace, le barycentre de 4 points non coplanaires existe toujours.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si coefficients positifs`], cor:0, exp:"Oui, comme dans le plan."},
+            {t:"Barycentre et repère", txt: (i)=>`Dans un repère, le barycentre $G$ de $(A,1),(B,2)$ a pour coordonnées $(\\frac{x_A+2x_B}{3},\\frac{y_A+2y_B}{3})$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $A$ et $B$ sont distincts`], cor:0, exp:"Formule exacte."},
+            {t:"Barycentre partiel", txt: (i)=>{const s=i+2+Math.floor(i*1.5)+1; return `Soit $G$ barycentre de $(A,2),(B,3)$ et $K$ barycentre de $(G,5),(C,4)$. Alors $K$ est barycentre de $(A,10),(B,15),(C,4)$. Vrai ?`}, opts: ()=>[`Vrai (par associativité)`,`Faux`,`Cela dépend`], cor:0, exp:"L'associativité fonctionne."},
+            {t:"Barycentre de deux points confondus", txt: ()=>`Si $A=B$, le barycentre de $(A,a),(B,b)$ est :`, opts: ()=>[`$A$`,`Le milieu de $AA$`,`Indéfini`], cor:0, exp:"Les points sont confondus."},
+            {t:"Barycentre et convexité (2)", txt: ()=>`Le barycentre de points à coefficients positifs est toujours à l'intérieur de l'enveloppe convexe.`, opts: ()=>[`Vrai`,`Faux`,`Parfois`], cor:0, exp:"Propriété."},
+            {t:"Barycentre et homothétie (2)", txt: (i)=>`Le barycentre de $(A,a)$ et $(B,b)$ est l'image de $A$ par l'homothétie de centre $B$ et de rapport $\\frac{a}{a+b}$.`, opts: ()=>[`Faux`,`Vrai`,`C'est une translation`], cor:0, exp:"C'est faux, le rapport est $b/(a+b)$ par rapport à $A$."},
+            {t:"Barycentre et symétrie (2)", txt: (i)=>`Si $G$ barycentre de $(A,1)$ et $(B,-1)$, alors $G$ est :`, opts: ()=>[`Rejeté à l'infini`,`Le symétrique de $A$ par rapport à $B$`,`Le milieu de $AB$`], cor:0, exp:"Somme des coefficients nulle."}
+        ],
+        "Divisibilité dans ℤ": [
+            {t:"Équation diophantienne", txt: (i)=>`Résoudre dans $\\mathbb{Z}$ : $${i+2}x + ${Math.floor(i*1.5)+1}y = 1$. Combien de solutions ?`, opts: ()=>["Une infinité","Aucune","Deux"], cor:0, exp:"Comme gcd=1, infinité de solutions (Bézout)."},
+            {t:"Inverse modulaire", txt: (i)=>{const a=i+2, div=Math.floor(i/2)+3; const inv = (()=>{for(let k=1;k<div;k++) if((a*k)%div===1) return k;})(); return `Trouver l'inverse de $${a}$ modulo $${div}$ s'il existe.`}, opts: (i)=>{const a=i+2, div=Math.floor(i/2)+3; const inv = (()=>{for(let k=1;k<div;k++) if((a*k)%div===1) return k;})(); return [`${inv!==undefined? '$'+inv+'$' : 'aucun'}`,`$0$`,`$1$`]}, cor:0, exp:(i)=>{const a=i+2, div=Math.floor(i/2)+3; const inv = (()=>{for(let k=1;k<div;k++) if((a*k)%div===1) return k;})(); return inv?`$${a}\\times${inv}\\equiv1\\pmod{${div}}$.`:"Aucun inverse car non premiers entre eux."}},
+            {t:"Reste d'une puissance", txt: (i)=>`Quel est le reste de $${i+2}^{${Math.floor(i*1.5)+1}}$ modulo $${Math.floor(i/2)+2}$ ?`, opts: (i)=>{const a=i+2, b=Math.floor(i*1.5)+1, c=Math.floor(i/2)+2; const reste = (Math.pow(a,b)%c + c)%c; return [`$${reste}$`,`$0$`,`$1$`]}, cor:0, exp:(i)=>{const a=i+2, b=Math.floor(i*1.5)+1, c=Math.floor(i/2)+2; const reste = (Math.pow(a,b)%c + c)%c; return `On calcule $${a}^{${b}} \\mod ${c} = ${reste}$.`}},
+            {t:"Nombres premiers jumeaux", txt: ()=>`Deux nombres premiers jumeaux sont de la forme $(p, p+2)$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $p=3$`], cor:0, exp:"Définition."},
+            {t:"Critère de divisibilité par 7", txt: ()=>`Un nombre est divisible par 7 si la différence entre le double de son dernier chiffre et le nombre formé par les autres chiffres est divisible par 7.`, opts: ()=>[`Vrai`,`Faux`,`C'est un mythe`], cor:0, exp:"Critère connu."},
+            {t:"PGCD et algorithme d'Euclide", txt: (i)=>{const x=(i+2)*7+5, y=Math.floor(i*1.5+1)*3+1; return `$PGCD(${x},${y}) =$ ?`}, opts: (i)=>{const x=(i+2)*7+5, y=Math.floor(i*1.5+1)*3+1; const g=gcd(x,y); return [`$${g}$`,`$1$`,`$${x*y}$`]}, cor:0, exp:(i)=>{const x=(i+2)*7+5, y=Math.floor(i*1.5+1)*3+1; const g=gcd(x,y); return `On utilise Euclide : PGCD = ${g}.`}},
+            {t:"PPCM", txt: (i)=>{const x=(i+2)*3, y=Math.floor(i*1.5+1)*2; const l=lcm(x,y); return `$PPCM(${x},${y}) =$ ?`}, opts: (i)=>{const x=(i+2)*3, y=Math.floor(i*1.5+1)*2; const l=lcm(x,y); return [`$${l}$`,`$${x*y}$`,`$1$`]}, cor:0, exp:(i)=>{const x=(i+2)*3, y=Math.floor(i*1.5+1)*2; const g=gcd(x,y); const l=lcm(x,y); return `$PPCM = (${x}*${y}) / PGCD = ${l}$.`}},
+            {t:"Nombres premiers entre eux", txt: (i)=>{const x=i+5, y=i+7; const g=gcd(x,y); return `Les entiers ${x} et ${y} sont-ils premiers entre eux ?`}, opts: (i)=>{const x=i+5, y=i+7; const g=gcd(x,y); return [`${g===1?'Oui':'Non'}`,`${g===1?'Non':'Oui'}`,`On ne peut pas savoir`]}, cor:0, exp:(i)=>{const x=i+5, y=i+7; const g=gcd(x,y); return `PGCD = ${g}, donc ils ${g===1?'sont':'ne sont pas'} premiers entre eux.`}},
+            {t:"Théorème de Bézout", txt: ()=>`Si $a$ et $b$ sont premiers entre eux, il existe $u,v$ tels que $au+bv=1$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a>b$`], cor:0, exp:"Théorème de Bézout."},
+            {t:"Lemme de Gauss", txt: ()=>`Si $a$ divise $bc$ et $a$ premier avec $b$, alors $a$ divise $c$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a$ est premier`], cor:0, exp:"Lemme de Gauss."},
+            {t:"Congruence et puissance", txt: ()=>`$2^{10} \\pmod{3}$ vaut :`, opts: ()=>[`$1$`,`$2$`,`$0$`], cor:0, exp:"$2\\equiv -1$, donc $2^{10}\\equiv 1$."},
+            {t:"Critère de divisibilité par 3", txt: ()=>`Un nombre est divisible par 3 si la somme de ses chiffres est divisible par 3.`, opts: ()=>[`Vrai`,`Faux`,`Seulement pour les nombres pairs`], cor:0, exp:"Critère classique."},
+            {t:"Théorème de Fermat", txt: ()=>`Si $p$ premier, $a^{p-1} \\equiv 1 \\pmod{p}$ pour tout $a$ non divisible par $p$.`, opts: ()=>[`Vrai (Fermat)`,`Faux`,`Seulement pour $a=1$`], cor:0, exp:"Petit théorème de Fermat."},
+            {t:"Indicateur d'Euler", txt: ()=>`$\\phi(n)$ est le nombre d'entiers inférieurs à $n$ et premiers avec $n$.`, opts: ()=>[`Vrai`,`Faux`,`C'est le nombre de diviseurs`], cor:0, exp:"Définition."},
+            {t:"Théorème des restes chinois", txt: ()=>`Si $m$ et $n$ premiers entre eux, le système $x\\equiv a [m]$, $x\\equiv b [n]$ a une unique solution modulo $mn$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a=b$`], cor:0, exp:"Théorème chinois."},
+            {t:"Infinité des nombres premiers", txt: ()=>`Il existe une infinité de nombres premiers.`, opts: ()=>[`Vrai (Euclide)`,`Faux`,`On ne sait pas`], cor:0, exp:"Démontré par Euclide."},
+            {t:"Crible d'Ératosthène", txt: ()=>`Le crible d'Ératosthène permet de trouver tous les nombres premiers jusqu'à $N$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement les multiples de 2`], cor:0, exp:"Méthode classique."},
+            {t:"Divisibilité et nombres premiers", txt: ()=>`Tout nombre premier $p>3$ est congru à $1$ ou $-1$ modulo $6$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement pour $p>5$`], cor:0, exp:"Propriété."},
+            {t:"Résolution $ax+by=c$", txt: (i)=>`L'équation $${i+2}x+${Math.floor(i*1.5)+1}y=1$ admet des solutions entières ssi $\\gcd(${i+2},${Math.floor(i*1.5)+1})=1$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a$ et $b$ positifs`], cor:0, exp:"Condition nécessaire et suffisante."},
+            {t:"Division euclidienne : unicité", txt: ()=>`Le quotient et le reste de la division euclidienne sont uniques.`, opts: ()=>[`Vrai`,`Faux`,`Seulement pour les entiers naturels`], cor:0, exp:"Unicité."}
+        ],
+        "Dérivabilité et Étude de fonction": [
+            {t:"Dérivée d'un polynôme", txt: (i)=>`$f(x)=${i+2}x^4 - ${Math.floor(i*1.5)+1}x^2 + ${Math.floor(i/2)+2}$. $f'(x)=$ ?`, opts: (i)=>[`$${4*(i+2)}x^3 - ${2*Math.floor(i*1.5)+1}x$`,`$${4*(i+2)}x^3 - ${2*Math.floor(i*1.5)+1}x + ${Math.floor(i/2)+2}$`,`$${i+2}x^3 - ${Math.floor(i*1.5)+1}x$`], cor:0, exp:"Dérivez chaque terme."},
+            {t:"Tangente", txt: (i)=>`Tangente à $g(x)=\\ln x - ${i+2}x$ en $x=1$ :`, opts: (i)=>[`$y=${-i-2}x+${i+3}$`,`$y=${i+2}x+1$`,`$y=0$`], cor:0, exp:(i)=>`$g'(1)=1-${i+2}$, $g(1)=-${i+2}$, tangente $y=(1-${i+2})(x-1)-${i+2}$.`},
+            {t:"Convexité", txt: (i)=>`$h(x)=e^{${i+2}x}-${Math.floor(i*1.5)+1}x^2$ convexe quand :`, opts: (i)=>[`$e^{${i+2}x} > ${(2*Math.floor(i*1.5)+1)/((i+2)*(i+2)).toFixed(2)}$`,`$x>0$`,`toujours`], cor:0, exp:(i)=>`$h''(x) = ${(i+2)*(i+2)}e^{${i+2}x} - ${2*Math.floor(i*1.5)+1} \\ge 0$.`},
+            {t:"Extremum local", txt: ()=>`$f(x)=x^3-3x$ admet un maximum local en :`, opts: ()=>[`$x=-1$`,`$x=1$`,`$x=0$`], cor:0, exp:"$f'=3x^2-3$, $f''(-1)=-6<0$."},
+            {t:"Dérivée de $e^{u}$", txt: (i)=>`$f(x)=e^{${i+2}x^2}$, $f'(x)=$ ?`, opts: (i)=>[`$${2*(i+2)}x e^{${i+2}x^2}$`,`$${i+2}e^{${i+2}x^2}$`,`$e^{${i+2}x^2}$`], cor:0, exp:"Dérivée de $e^{u}$ est $u'e^{u}$."},
+            {t:"Dérivabilité et point anguleux", txt: ()=>`La fonction $f(x)=|x|$ est dérivable en $0$ ?`, opts: ()=>[`Non`,`Oui`,`Sa dérivée est $1$`], cor:0, exp:"Point anguleux."},
+            {t:"Dérivée de $\\cos(ax)$", txt: (i)=>`La dérivée de $f(x)=\\cos(${i+2}x)$ est :`, opts: (i)=>[`$${-i-2}\\sin(${i+2}x)$`,`$${i+2}\\sin(${i+2}x)$`,`$\\sin(${i+2}x)$`], cor:0, exp:"Dérivée de $\\cos(u)$."},
+            {t:"Point d'inflexion", txt: ()=>`$f(x)=x^5-5x^3$ admet un point d'inflexion en $x=0$. Vrai ?`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $x=1$`], cor:0, exp:"$f''(0)=0$ et change de signe."},
+            {t:"Règle de l'Hospital", txt: ()=>`$\\lim_{x\\to 0}\\frac{e^x-1}{\\sin x}$ se calcule par la règle de l'Hospital et vaut :`, opts: ()=>[`$1$`,`$0$`,`$e$`], cor:0, exp:"Dérivées : $e^x/\\cos x \\to 1$."},
+            {t:"Dérivée de $\\arctan$", txt: ()=>`$(\\arctan x)' =$ ?`, opts: ()=>[`$\\frac{1}{1+x^2}$`,`$\\frac{1}{\\sqrt{1-x^2}}$`,`$\\frac{-1}{1+x^2}$`], cor:0, exp:"Formule classique."},
+            {t:"Théorème de Rolle", txt: ()=>`Si $f$ continue sur $[a,b]$, dérivable sur $]a,b[$ et $f(a)=f(b)$, alors il existe $c$ tel que $f'(c)=0$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $f$ polynomiale`], cor:0, exp:"Théorème de Rolle."},
+            {t:"Inégalité des accroissements finis", txt: ()=>`Si $|f'| \\le M$, alors $|f(b)-f(a)| \\le M|b-a|$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $f$ croissante`], cor:0, exp:"IAF."},
+            {t:"Dérivée de la réciproque", txt: ()=>`Si $f$ est bijective et dérivable, $(f^{-1})'(y) = 1/f'(f^{-1}(y))$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $f'(y)$`], cor:0, exp:"Formule."},
+            {t:"Dérivée logarithmique", txt: ()=>`La dérivée de $\\ln|f|$ est $f'/f$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $1/f$`], cor:0, exp:"Formule."},
+            {t:"Fonction constante", txt: ()=>`Si $f'(x)=0$ sur un intervalle, $f$ est constante.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si l'intervalle est $\\mathbb{R}$`], cor:0, exp:"Théorème."},
+            {t:"Dérivée seconde et extremum", txt: ()=>`Si $f'(a)=0$ et $f''(a)>0$, alors $a$ est un minimum local.`, opts: ()=>[`Vrai`,`Faux`,`C'est un maximum`], cor:0, exp:"Condition suffisante."},
+            {t:"Dérivée de $x^x$", txt: ()=>`La dérivée de $f(x)=x^x$ (pour $x>0$) est :`, opts: ()=>[`$x^x(\\ln x + 1)$`,`$x^x$`,`$x^x \\ln x$`], cor:0, exp:"$x^x = e^{x\\ln x}$."},
+            {t:"Dérivée partielle", txt: ()=>`En analyse multivariable, la dérivée partielle de $f(x,y)=x^2y$ par rapport à $x$ est :`, opts: ()=>[`$2xy$`,`$x^2$`,`$y$`], cor:0, exp:"On dérive par rapport à $x$."},
+            {t:"Règle de l'Hospital (2)", txt: ()=>`Si $\\lim f/g$ est $0/0$, on peut utiliser la règle de l'Hospital.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si les limites existent`], cor:0, exp:"Sous réserve d'existence."},
+            {t:"Dérivabilité et continuité", txt: ()=>`Toute fonction dérivable est continue.`, opts: ()=>[`Vrai`,`Faux`,`Non, exemple $|x|$`], cor:0, exp:"Théorème."}
+        ],
+        "Géométrie analytique de l'espace": [
+            {t:"Vecteur normal", txt: (i)=>`Plan $P: ${i+2}x - ${Math.floor(i*1.5)+1}y + ${Math.floor(i/2)+2}z = 5$. Vecteur normal ?`, opts: (i)=>[`$(${i+2}, -${Math.floor(i*1.5)+1}, ${Math.floor(i/2)+2})$`,`$(${i+2}, ${Math.floor(i*1.5)+1}, ${Math.floor(i/2)+2})$`,`$(1,1,1)$`], cor:0, exp:"Coefficients de x,y,z."},
+            {t:"Droite paramétrée", txt: ()=>`Droite passant par $A(1,2,3)$ et $B(2,3,4)$ :`, opts: ()=>[`$\\begin{cases} x=1+t \\\\ y=2+t \\\\ z=3+t \\end{cases}$`,`$x+y+z=6$`,`$\\vec{u}=(1,1,1)$`], cor:0, exp:"Vecteur directeur $\\vec{AB}=(1,1,1)$."},
+            {t:"Distance d'un point à un plan", txt: ()=>`Distance du point $M(1,0,0)$ au plan $x+y+z=1$ :`, opts: ()=>[`$0$`,`$\\sqrt{3}$`,`$1$`], cor:0, exp:"Le point appartient au plan."},
+            {t:"Produit scalaire", txt: (i)=>`$\\vec{u}(${i+2},${Math.floor(i*1.5)+1},${Math.floor(i/2)+2}) \\cdot \\vec{v}(1,0,0) =$ ?`, opts: (i)=>[`$${i+2}$`,`$0$`,`$${Math.floor(i*1.5)+1}$`], cor:0, exp:"Produit scalaire = ${i+2}*1."},
+            {t:"Orthogonalité de plans", txt: ()=>`Les plans $x+y+z=1$ et $x-y=0$ sont-ils perpendiculaires ?`, opts: ()=>[`Oui`,`Non`,`Ils sont parallèles`], cor:0, exp:"Normaux orthogonaux."},
+            {t:"Intersection de deux plans", txt: ()=>`L'intersection des plans $x=0$ et $y=0$ est :`, opts: ()=>[`L'axe $Oz$`,`Une droite`,`Un point`], cor:0, exp:"$x=0,y=0$ définit l'axe $Oz$."},
+            {t:"Équation d'une sphère", txt: ()=>`Sphère de centre $O$ et de rayon $R$ : $x^2+y^2+z^2 = R^2$.`, opts: ()=>[`Vrai`,`Faux`,`Il manque le terme linéaire`], cor:0, exp:"Forme canonique."},
+            {t:"Coordonnées du milieu", txt: ()=>`Milieu de $A(x_A,y_A,z_A)$ et $B(x_B,y_B,z_B)$ :`, opts: ()=>[`$(\\frac{x_A+x_B}{2}, ...)$`,`$(x_A+x_B, ...)$`,`$(x_A-x_B, ...)$`], cor:0, exp:"Formule."},
+            {t:"Représentation paramétrique d'un plan", txt: ()=>`Un plan peut être donné par un point et deux vecteurs directeurs.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si les vecteurs sont orthogonaux`], cor:0, exp:"Vrai."},
+            {t:"Volume d'un tétraèdre", txt: ()=>`Volume du tétraèdre $ABCD$ : $\\frac{1}{6}|\\det(\\vec{AB},\\vec{AC},\\vec{AD})|$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\frac{1}{3}$`], cor:0, exp:"Formule exacte."},
+            {t:"Produit vectoriel", txt: ()=>`Le produit vectoriel de deux vecteurs est orthogonal aux deux.`, opts: ()=>[`Vrai`,`Faux`,`Seulement dans le plan`], cor:0, exp:"Définition."},
+            {t:"Droites coplanaires", txt: ()=>`Deux droites de l'espace sont toujours coplanaires.`, opts: ()=>[`Faux`,`Vrai`,`Seulement si elles sont sécantes`], cor:0, exp:"Elles peuvent être non coplanaires."},
+            {t:"Équation d'un cône", txt: ()=>`$x^2+y^2 = z^2$ est l'équation d'un cône.`, opts: ()=>[`Vrai`,`Faux`,`C'est un cylindre`], cor:0, exp:"Cône de révolution."},
+            {t:"Distance entre deux droites non coplanaires", txt: ()=>`La distance entre deux droites non coplanaires est la longueur de la perpendiculaire commune.`, opts: ()=>[`Vrai`,`Faux`,`Elle est nulle`], cor:0, exp:"Définition."},
+            {t:"Équation d'un hyperboloïde", txt: ()=>`$x^2+y^2-z^2=1$ est un hyperboloïde à une nappe.`, opts: ()=>[`Vrai`,`Faux`,`C'est un ellipsoïde`], cor:0, exp:"Forme standard."},
+            {t:"Norme d'un vecteur", txt: ()=>`Si $\\vec{u}=(a,b,c)$, $||\\vec{u}|| = \\sqrt{a^2+b^2+c^2}$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $a+b+c$`], cor:0, exp:"Définition."},
+            {t:"Plan médiateur", txt: ()=>`L'ensemble des points équidistants de $A$ et $B$ est un plan.`, opts: ()=>[`Vrai`,`Faux`,`C'est une droite`], cor:0, exp:"Plan médiateur."},
+            {t:"Coordonnées cylindriques", txt: ()=>`Les coordonnées cylindriques sont $(r,\\theta,z)$.`, opts: ()=>[`Vrai`,`Faux`,`Ce sont $(\\rho,\\phi,\\theta)$`], cor:0, exp:"Définition."},
+            {t:"Repère orthonormé direct", txt: ()=>`Un repère orthonormé direct vérifie $\\vec{i}\\wedge\\vec{j} = \\vec{k}$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\vec{j}\\wedge\\vec{i} = \\vec{k}$`], cor:0, exp:"Définition."},
+            {t:"Équation cartésienne d'un plan", txt: (i)=>`Plan passant par $A(1,0,0)$ et de vecteurs directeurs $\\vec{u}(1,${Math.floor(i*1.5)+1},0)$ et $\\vec{v}(0,${Math.floor(i/2)+2},1)$. Équation ?`, opts: (i)=>[`$${Math.floor(i*1.5)+1*Math.floor(i/2)+2}x - y + ${Math.floor(i*1.5)+1}z = 1$`,`$x+y+z=1$`,`$2x-y+z=0$`], cor:0, exp:"Calcul du vecteur normal."}
+        ],
+        "Primitives": [
+            {t:"Primitive de $x^n$", txt: (i)=>`$\\int x^{${i+2}} dx =$ ?`, opts: (i)=>[`$\\frac{x^{${i+3}}}{${i+3}} + C$`,`$${i+2}x^{${i+1}}+C$`,`$x^{${i+2}}+C$`], cor:0, exp:"$\\int x^n dx = x^{n+1}/(n+1)$."},
+            {t:"Primitive de $1/x$", txt: ()=>`$\\int \\frac{dx}{x} =$ ?`, opts: ()=>[`$\\ln|x|+C$`,`$x+C$`,`$\\frac{1}{x}+C$`], cor:0, exp:"Primitive classique."},
+            {t:"Primitive de $e^{kx}$", txt: (i)=>`$\\int e^{${i+2}x} dx =$ ?`, opts: (i)=>[`$\\frac{1}{${i+2}} e^{${i+2}x} + C$`,`$${i+2}e^{${i+2}x}+C$`,`$e^{${i+2}x}+C$`], cor:0, exp:"Diviser par le coefficient."},
+            {t:"Primitive avec condition initiale", txt: ()=>`$F$ primitive de $f(x)=2x+1$ avec $F(0)=0$. Alors $F(x)=$ ?`, opts: ()=>[`$x^2+x$`,`$x^2+1$`,`$2x^2+x$`], cor:0, exp:"$F(x)=x^2+x+C$, $C=0$."},
+            {t:"Linéarité de l'intégrale", txt: ()=>`$\\int (f+g) = \\int f + \\int g$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $f$ et $g$ positives`], cor:0, exp:"Propriété."},
+            {t:"Intégration par parties", txt: ()=>`$\\int x e^x dx$ par parties donne :`, opts: ()=>[`$e^x(x-1)+C$`,`$e^x(x+1)+C$`,`$xe^x+C$`], cor:0, exp:"$u=x$, $dv=e^x dx$."},
+            {t:"Changement de variable", txt: (i)=>`$\\int_0^1 (2x+${i+2})^3 dx$ en posant $u=2x+${i+2}$ :`, opts: (i)=>{const a=i+2; const I = (Math.pow(2+a,4)-Math.pow(a,4))/8; return [`$${I}$`,`$1$`,`$0$`]}, cor:0, exp:"Calcul avec bornes."},
+            {t:"Primitive de $\\cos(ax)$", txt: (i)=>`$\\int \\cos(${i+2}x) dx =$ ?`, opts: (i)=>[`$\\frac{1}{${i+2}}\\sin(${i+2}x)+C$`,`$${i+2}\\sin(${i+2}x)+C$`,`$-\\sin(${i+2}x)+C$`], cor:0, exp:"Primitive de $\\cos$."},
+            {t:"Primitive de $1/(1+x^2)$", txt: ()=>`$\\int \\frac{dx}{1+x^2} =$ ?`, opts: ()=>[`$\\arctan x + C$`,`$\\ln(1+x^2)+C$`,`$\\frac{1}{x}+C$`], cor:0, exp:"Fonction arctangente."},
+            {t:"Théorème fondamental", txt: ()=>`Si $F$ est une primitive de $f$, alors $\\int_a^b f = F(b)-F(a)$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $f$ continue`], cor:0, exp:"Théorème."},
+            {t:"Intégrale de Riemann", txt: ()=>`L'intégrale de Riemann est définie pour les fonctions continues par morceaux.`, opts: ()=>[`Vrai`,`Faux`,`Seulement pour les fonctions continues`], cor:0, exp:"Définition."},
+            {t:"Somme de Riemann", txt: ()=>`$\\lim_{n\\to\\infty} \\frac{1}{n} \\sum_{k=1}^n f(k/n) = \\int_0^1 f(x) dx$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\int_0^1 f$ seulement si $f$ monotone`], cor:0, exp:"Théorème."},
+            {t:"Intégrale impropre", txt: ()=>`$\\int_1^{+\\infty} \\frac{dx}{x^2}$ converge.`, opts: ()=>[`Vrai, vers $1$`,`Faux, diverge`,`Converge vers $0$`], cor:0, exp:"$\\int_1^\\infty x^{-2}dx = 1$."},
+            {t:"Critère de convergence", txt: ()=>`Si $0\\le f(x)\\le \\frac{1}{x^2}$ pour $x$ grand, $\\int^{\\infty} f$ converge.`, opts: ()=>[`Vrai (par comparaison)`,`Faux`,`Seulement si $f$ décroissante`], cor:0, exp:"Critère de comparaison."},
+            {t:"Valeur moyenne", txt: ()=>`La valeur moyenne de $f$ sur $[a,b]$ est $\\frac{1}{b-a}\\int_a^b f$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\int_a^b f$`], cor:0, exp:"Définition."},
+            {t:"Intégrale et aire", txt: ()=>`Si $f\\ge 0$, $\\int_a^b f$ représente l'aire sous la courbe.`, opts: ()=>[`Vrai`,`Faux`,`C'est le volume`], cor:0, exp:"Interprétation géométrique."},
+            {t:"Primitive de $\\tan x$", txt: ()=>`$\\int \\tan x dx = -\\ln|\\cos x| + C$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\ln|\\sin x|$`], cor:0, exp:"$\\tan x = \\sin x/\\cos x$."},
+            {t:"Relation de Chasles", txt: ()=>`$\\int_a^c f = \\int_a^b f + \\int_b^c f$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a<b<c$`], cor:0, exp:"Relation de Chasles."},
+            {t:"Intégrale et parité", txt: ()=>`Si $f$ est impaire, $\\int_{-a}^a f = 0$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $2\\int_0^a f$`], cor:0, exp:"Propriété."},
+            {t:"Longueur d'un arc", txt: ()=>`La longueur de la courbe $y=f(x)$ entre $a$ et $b$ est $\\int_a^b \\sqrt{1+f'(x)^2}dx$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\int_a^b f(x)dx$`], cor:0, exp:"Formule."}
+        ],
+        "Coniques": [
+            {t:"Équation d'une ellipse", txt: (i)=>`$\\frac{x^2}{${(i+2)^2}}+\\frac{y^2}{${Math.floor(i*1.5)+1}^2}=1$ représente :`, opts: ()=>[`une ellipse`,`une hyperbole`,`une parabole`], cor:0, exp:"Équation réduite d'une ellipse."},
+            {t:"Foyers d'une ellipse", txt: ()=>`Pour $\\frac{x^2}{9}+\\frac{y^2}{4}=1$, la distance focale $c$ vaut :`, opts: ()=>[`$\\sqrt{5}$`,`$5$`,`$\\sqrt{13}$`], cor:0, exp:"$c = \\sqrt{a^2-b^2} = \\sqrt{5}$."},
+            {t:"Excentricité", txt: ()=>`L'excentricité d'une ellipse est :`, opts: ()=>[`$0 \\le e < 1$`,`$e=1$`,`$e>1$`], cor:0, exp:"Définition."},
+            {t:"Parabole", txt: ()=>`L'équation $y = x^2$ est une :`, opts: ()=>[`parabole`,`ellipse`,`hyperbole`], cor:0, exp:"Parabole d'axe vertical."},
+            {t:"Hyperbole équilatère", txt: ()=>`$xy = 1$ est une hyperbole équilatère.`, opts: ()=>[`Vrai`,`Faux`,`C'est une droite`], cor:0, exp:"Après rotation."},
+            {t:"Directrice d'une parabole", txt: ()=>`La parabole $y^2 = 2px$ a pour directrice $x = -p/2$.`, opts: ()=>[`Vrai`,`Faux`,`$x = p/2$`], cor:0, exp:"Définition."},
+            {t:"Sommet d'une parabole", txt: (i)=>`Le sommet de la parabole $y = (x-${i+2})^2 + ${Math.floor(i*1.5)+1}$ est :`, opts: (i)=>[`$(${i+2},${Math.floor(i*1.5)+1})$`,`$(0,${Math.floor(i*1.5)+1})$`,`$(${Math.floor(i*1.5)+1},${i+2})$`], cor:0, exp:"Forme canonique."},
+            {t:"Asymptotes d'une hyperbole", txt: ()=>`Les asymptotes de $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1$ sont $y = \\pm \\frac{b}{a}x$.`, opts: ()=>[`Vrai`,`Faux`,`$y = \\pm a x$`], cor:0, exp:"Formule."},
+            {t:"Conique dégénérée", txt: ()=>`$x^2 - y^2 = 0$ représente :`, opts: ()=>[`Deux droites sécantes`,`Un cercle`,`Une ellipse`], cor:0, exp:"$(x-y)(x+y)=0$."},
+            {t:"Équation polaire d'une conique", txt: ()=>`En coordonnées polaires, une conique a pour équation $r = \\frac{p}{1+e\\cos\\theta}$.`, opts: ()=>[`Vrai`,`Faux`,`$r = p\\theta$`], cor:0, exp:"Définition."},
+            {t:"Cercle comme ellipse", txt: ()=>`Un cercle est une ellipse d'excentricité 0.`, opts: ()=>[`Vrai`,`Faux`,`C'est une conique à part`], cor:0, exp:"$e=0$."},
+            {t:"Tangente à une ellipse", txt: ()=>`La tangente à l'ellipse $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$ en $(x_0,y_0)$ est $\\frac{xx_0}{a^2}+\\frac{yy_0}{b^2}=1$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $xx_0+yy_0=1$`], cor:0, exp:"Formule."},
+            {t:"Paramétrage d'une ellipse", txt: ()=>`L'ellipse peut être paramétrée par $(a\\cos t, b\\sin t)$.`, opts: ()=>[`Vrai`,`Faux`,`$(a\\sin t, b\\cos t)$`], cor:0, exp:"Paramétrisation."},
+            {t:"Foyer et directrice", txt: ()=>`Une conique est l'ensemble des points $M$ tels que $MF = e \\cdot MH$ où $H$ projeté sur directrice.`, opts: ()=>[`Vrai`,`Faux`,`C'est $MF = MH$`], cor:0, exp:"Définition monofocale."},
+            {t:"Classification par discriminant", txt: ()=>`L'équation générale $Ax^2+Bxy+Cy^2+...=0$ donne une ellipse si $B^2-4AC<0$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $>0$`], cor:0, exp:"Critère."},
+            {t:"Orbite de Kepler", txt: ()=>`Les orbites des planètes sont des ellipses (loi de Kepler).`, opts: ()=>[`Vrai`,`Faux`,`Ce sont des cercles`], cor:0, exp:"Première loi de Kepler."},
+            {t:"Section plane d'un cône", txt: ()=>`L'intersection d'un plan et d'un cône donne toujours une conique.`, opts: ()=>[`Vrai`,`Faux`,`Parfois une droite`], cor:0, exp:"Incluant les cas dégénérés."},
+            {t:"Hyperboloïde", txt: ()=>`$\\frac{x^2}{a^2}+\\frac{y^2}{b^2}-\\frac{z^2}{c^2}=1$ est un hyperboloïde à une nappe.`, opts: ()=>[`Vrai`,`Faux`,`C'est à deux nappes`], cor:0, exp:"Forme standard."},
+            {t:"Paraboloïde", txt: ()=>`$z = x^2 + y^2$ est un paraboloïde de révolution.`, opts: ()=>[`Vrai`,`Faux`,`C'est un plan`], cor:0, exp:"Surface."},
+            {t:"Coniques et matrices", txt: ()=>`La nature d'une conique peut être déterminée par les valeurs propres de sa matrice associée.`, opts: ()=>[`Vrai`,`Faux`,`Non, par le discriminant`], cor:0, exp:"Méthode algébrique."}
+        ],
+        "Fonctions logarithmes": [
+            {t:"Simplification de ln", txt: (i)=>`$\\ln(${i+2}^2) + \\ln(${Math.floor(i*1.5)+1}) =$ ?`, opts: (i)=>[`$\\ln(${(i+2)*(i+2)*(Math.floor(i*1.5)+1)})$`,`$2\\ln ${i+2}+\\ln ${Math.floor(i*1.5)+1}$`,`les deux`], cor:2, exp:"Les deux expressions sont égales."},
+            {t:"Domaine de définition", txt: (i)=>`Domaine de $f(x)=\\ln(x-${i+2})$ :`, opts: (i)=>[`$]${i+2},+\\infty[$`,`$\\mathbb{R}$`,`$[${i+2},+\\infty[$`], cor:0, exp:"$x-${i+2}>0$."},
+            {t:"Équation logarithmique", txt: (i)=>{const sol=(i+2)/(Math.floor(i*1.5)+1-1); return `Résoudre $\\ln(x+${i+2}) = \\ln(${Math.floor(i*1.5)+1}x)$ :`}, opts: (i)=>{const sol=(i+2)/(Math.floor(i*1.5)+1-1); return [`$${sol.toFixed(1)}$`,`$0$`,`pas de solution`]}, cor:0, exp:(i)=>{const sol=(i+2)/(Math.floor(i*1.5)+1-1); return `$x+${i+2}=${Math.floor(i*1.5)+1}x$ donne $x=${sol.toFixed(1)}$.`}},
+            {t:"Dérivée de $\\ln(ax)$", txt: (i)=>`La dérivée de $\\ln(${i+2}x)$ est :`, opts: (i)=>[`$\\frac{1}{x}$`,`$\\frac{${i+2}}{x}$`,`$\\frac{1}{${i+2}x}$`], cor:0, exp:"$\\ln(ax) = \\ln a + \\ln x$."},
+            {t:"Limite usuelle", txt: ()=>`$\\lim_{x\\to+\\infty} \\frac{\\ln x}{x} =$ ?`, opts: ()=>[`$0$`,`$+\\infty$`,`$1$`], cor:0, exp:"Croissance comparée."},
+            {t:"Croissance comparée", txt: ()=>`Qui tend le plus vite vers $+\\infty$ ?`, opts: ()=>[`$e^x$`,`$\\ln x$`,`$x$`], cor:0, exp:"Exponentielle."},
+            {t:"Équation $\\ln x = k$", txt: (i)=>`$\\ln x = ${i+2}$ donne $x =$ ?`, opts: (i)=>[`$e^{${i+2}}$`,`$${i+2}$`,`$\\ln ${i+2}$`], cor:0, exp:"$x=e^k$."},
+            {t:"Propriété $\\ln(ab)$", txt: ()=>`$\\ln(ab) = \\ln a + \\ln b$ pour $a,b>0$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a,b>1$`], cor:0, exp:"Propriété."},
+            {t:"Logarithme décimal", txt: ()=>`$\\log_{10} x = \\frac{\\ln x}{\\ln 10}$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\ln x \\cdot \\ln 10$`], cor:0, exp:"Changement de base."},
+            {t:"Intégrale de $1/x$", txt: ()=>`$\\int_1^e \\frac{dx}{x} =$ ?`, opts: ()=>[`$1$`,`$e$`,`$0$`], cor:0, exp:"$\\ln e = 1$."},
+            {t:"Fonction réciproque", txt: ()=>`La réciproque de $\\ln$ est $\\exp$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\log_{10}$`], cor:0, exp:"Définition."},
+            {t:"Dérivée logarithmique", txt: ()=>`$(\\ln u)' = u'/u$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $1/u$`], cor:0, exp:"Formule."},
+            {t:"Logarithme de base $a$", txt: ()=>`$\\log_a x = \\frac{\\ln x}{\\ln a}$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\ln x \\cdot \\ln a$`], cor:0, exp:"Changement de base."},
+            {t:"Inégalité classique", txt: ()=>`Pour $x>0$, $\\ln(1+x) \\le x$.`, opts: ()=>[`Vrai`,`Faux`,`$\\ln(1+x) \\ge x$`], cor:0, exp:"Convexité."},
+            {t:"Croissance du logarithme", txt: ()=>`La fonction $\\ln$ est strictement croissante sur $\\mathbb{R}^*_+$.`, opts: ()=>[`Vrai`,`Faux`,`Décroissante`], cor:0, exp:"$\\ln' x = 1/x >0$."},
+            {t:"Définition de $e$", txt: ()=>`$e$ est l'unique réel tel que $\\ln e = 1$.`, opts: ()=>[`Vrai`,`Faux`,`$e=\\lim (1+1/n)^n$`], cor:0, exp:"Les deux sont vrais."},
+            {t:"Logarithme complexe", txt: ()=>`Le logarithme complexe est multivalué.`, opts: ()=>[`Vrai`,`Faux`,`Il est unique`], cor:0, exp:"Définition."},
+            {t:"Série harmonique", txt: ()=>`$\\sum_{k=1}^n 1/k \\sim \\ln n$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $n$`], cor:0, exp:"Équivalent."},
+            {t:"Logarithme intégral", txt: ()=>`Le logarithme intégral $li(x) = \\int_0^x \\frac{dt}{\\ln t}$ est lié à la répartition des nombres premiers.`, opts: ()=>[`Vrai`,`Faux`,`Aucun rapport`], cor:0, exp:"Théorème des nombres premiers."},
+            {t:"Changement de variable $u=\\ln x$", txt: ()=>`$\\int \\frac{dx}{x \\ln x} = \\ln|\\ln x| + C$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $1/x$`], cor:0, exp:"$u=\\ln x$."}
+        ],
+        "Fonction exponentielle et fonction puissance": [
+            {t:"Dérivée de $e^{kx}$", txt: (i)=>`$f(x)=e^{${i+2}x}$, $f'(x)=$ ?`, opts: (i)=>[`$${i+2}e^{${i+2}x}$`,`$e^{${i+2}x}$`,`$${i+2}x e^{${i+2}x}$`], cor:0, exp:"$u'e^{u}$."},
+            {t:"Équation $e^{ax}=b$", txt: (i)=>`$e^{${i+2}x}=${Math.floor(i*1.5)+1}$ donne $x=$ ?`, opts: (i)=>[`$\\frac{\\ln ${Math.floor(i*1.5)+1}}{${i+2}}$`,`$\\ln(${Math.floor(i*1.5)+1/(i+2)})$`,`$0$`], cor:0, exp:"Logarithme."},
+            {t:"Limite de $x^n e^{-x}$", txt: (i)=>`$\\lim_{x\\to+\\infty} x^{${i+2}} e^{-x} =$ ?`, opts: ()=>[`$0$`,`$+\\infty$`,`$1$`], cor:0, exp:"Exponentielle l'emporte."},
+            {t:"Propriété $e^{a+b}$", txt: ()=>`$e^{a+b} = e^a \\cdot e^b$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a=b$`], cor:0, exp:"Propriété."},
+            {t:"Dérivée de $a^x$", txt: (i)=>`La dérivée de $f(x)=${i+2}^x$ est :`, opts: (i)=>[`$${i+2}^x \\ln ${i+2}$`,`$x ${i+2}^{x-1}$`,`$${i+2}^x$`], cor:0, exp:"$a^x = e^{x\\ln a}$."},
+            {t:"Dérivée de $x^x$", txt: ()=>`$f(x)=x^x$ ($x>0$), $f'(x)=$ ?`, opts: ()=>[`$x^x(\\ln x + 1)$`,`$x^x$`,`$x\\cdot x^{x-1}$`], cor:0, exp:"$x^x = e^{x\\ln x}$."},
+            {t:"Équation $e^{x}+e^{-x}=2$", txt: ()=>`Résoudre $e^{x}+e^{-x}=2$.`, opts: ()=>[`$x=0$`,`$x=1$`,`$x=\\ln 2$`], cor:0, exp:"Poser $u=e^x$."},
+            {t:"Limite de $e^{-x}\\ln x$", txt: ()=>`$\\lim_{x\\to+\\infty} e^{-x}\\ln x =$ ?`, opts: ()=>[`$0$`,`$+\\infty$`,`$1$`], cor:0, exp:"Exponentielle l'emporte."},
+            {t:"Inégalité $e^x \\ge 1+x$", txt: ()=>`L'inégalité $e^x \\ge 1+x$ est vraie pour :`, opts: ()=>[`Tout $x\\in\\mathbb{R}$`,`$x\\ge 0$ seulement`,`$x\\le 0$ seulement`], cor:0, exp:"Convexité."},
+            {t:"Croissance de $a^x$", txt: (i)=>`La fonction $f(x)=${i+2}^x$ est strictement croissante sur $\\mathbb{R}$ si $a>1$.`, opts: ()=>[`Vrai`,`Faux`,`Toujours`], cor:0, exp:"Car $\\ln a >0$."},
+            {t:"Limite de $(1+1/x)^x$", txt: ()=>`$\\lim_{x\\to+\\infty} (1+1/x)^x =$ ?`, opts: ()=>[`$e$`,`$1$`,`$+\\infty$`], cor:0, exp:"Définition de $e$."},
+            {t:"Équation $a^x = b$", txt: (i)=>`Résoudre $${i+2}^x = ${Math.floor(i*1.5)+1}$.`, opts: (i)=>[`$\\frac{\\ln ${Math.floor(i*1.5)+1}}{\\ln ${i+2}}$`,`$\\ln(${Math.floor(i*1.5)+1}/${i+2})$`,`$0$`], cor:0, exp:"Logarithme."},
+            {t:"Dérivée de $e^{x^2}$", txt: ()=>`$f(x)=e^{x^2}$, $f'(x)=$ ?`, opts: ()=>[`$2x e^{x^2}$`,`$e^{x^2}$`,`$x^2 e^{x^2}$`], cor:0, exp:"$u'e^{u}$."},
+            {t:"Limite de $x e^{-x}$", txt: ()=>`$\\lim_{x\\to+\\infty} x e^{-x} =$ ?`, opts: ()=>[`$0$`,`$+\\infty$`,`$1$`], cor:0, exp:"Exponentielle l'emporte."},
+            {t:"Propriété $e^{\\ln x}$", txt: ()=>`Pour $x>0$, $e^{\\ln x} = x$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $x>1$`], cor:0, exp:"Définition."},
+            {t:"Dérivée de $\\exp(u)$", txt: ()=>`$(e^{u})' = u' e^{u}$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $e^{u}$`], cor:0, exp:"Règle de dérivation."},
+            {t:"Fonction puissance généralisée", txt: ()=>`$x^{\\alpha} = e^{\\alpha \\ln x}$ pour $x>0$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement pour $\\alpha$ entier`], cor:0, exp:"Définition."},
+            {t:"Croissance comparée $x^a$ et $b^x$", txt: ()=>`Pour $a>0$ et $b>1$, $\\lim_{x\\to+\\infty} \\frac{x^a}{b^x} = 0$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $+\\infty$`], cor:0, exp:"Exponentielle l'emporte."},
+            {t:"Équation $e^{2x}+e^{x}-2=0$", txt: ()=>`Résoudre $e^{2x}+e^{x}-2=0$.`, opts: ()=>[`$x=0$`,`$x=\\ln 2$`,`$x=-\\ln 2$`], cor:0, exp:"Poser $u=e^x$."},
+            {t:"Limite de $\\frac{e^x}{x}$", txt: ()=>`$\\lim_{x\\to+\\infty} \\frac{e^x}{x} =$ ?`, opts: ()=>[`$+\\infty$`,`$0$`,`$1$`], cor:0, exp:"Exponentielle l'emporte."}
+        ],
+        "PPCM et PGCD": [
+            {t:"Calcul de PGCD", txt: (i)=>{const x=(i+2)*7+5, y=Math.floor(i*1.5+1)*3+1; return `$PGCD(${x},${y}) =$ ?`}, opts: (i)=>{const x=(i+2)*7+5, y=Math.floor(i*1.5+1)*3+1; const g=gcd(x,y); return [`$${g}$`,`$1$`,`$${x*y}$`]}, cor:0, exp:(i)=>{const x=(i+2)*7+5, y=Math.floor(i*1.5+1)*3+1; const g=gcd(x,y); return `PGCD = ${g}.`}},
+            {t:"Calcul de PPCM", txt: (i)=>{const x=(i+2)*3, y=Math.floor(i*1.5+1)*2; const l=lcm(x,y); return `$PPCM(${x},${y}) =$ ?`}, opts: (i)=>{const x=(i+2)*3, y=Math.floor(i*1.5+1)*2; const l=lcm(x,y); return [`$${l}$`,`$${x*y}$`,`$1$`]}, cor:0, exp:(i)=>{const x=(i+2)*3, y=Math.floor(i*1.5+1)*2; const g=gcd(x,y); const l=lcm(x,y); return `PPCM = ${l}.`}},
+            {t:"Nombres premiers entre eux", txt: (i)=>{const x=i+5, y=i+7; const g=gcd(x,y); return `Les entiers ${x} et ${y} sont-ils premiers entre eux ?`}, opts: (i)=>{const x=i+5, y=i+7; const g=gcd(x,y); return [`${g===1?'Oui':'Non'}`,`${g===1?'Non':'Oui'}`,`On ne peut pas savoir`]}, cor:0, exp:(i)=>{const x=i+5, y=i+7; const g=gcd(x,y); return `PGCD = ${g}.`}},
+            {t:"Théorème de Bézout", txt: ()=>`Si $a$ et $b$ sont premiers entre eux, il existe $u,v$ tels que $au+bv=1$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a>b$`], cor:0, exp:"Bézout."},
+            {t:"Lemme de Gauss", txt: ()=>`Si $a$ divise $bc$ et $a$ premier avec $b$, alors $a$ divise $c$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a$ est premier`], cor:0, exp:"Gauss."},
+            {t:"Algorithme d'Euclide", txt: ()=>`Le dernier reste non nul dans l'algorithme d'Euclide est le PGCD.`, opts: ()=>[`Vrai`,`Faux`,`C'est le premier reste`], cor:0, exp:"Euclide."},
+            {t:"PGCD et PPCM", txt: (i)=>{const x=(i+2)*4, y=(i+2)*6; return `$PGCD(${x},${y}) \\times PPCM(${x},${y}) =$ ?`}, opts: (i)=>{const x=(i+2)*4, y=(i+2)*6; return [`$${x*y}$`,`$${x+y}$`,`$${x}$`]}, cor:0, exp:"$PGCD \\times PPCM = ab$."},
+            {t:"Divisibilité et congruence", txt: (i)=>`Si $a \\equiv b \\pmod{m}$, alors $a^n \\equiv b^n \\pmod{m}$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a$ et $b$ sont positifs`], cor:0, exp:"Propriétés des congruences."},
+            {t:"Critère de divisibilité par 9", txt: ()=>`Un nombre est divisible par 9 si la somme de ses chiffres est divisible par 9.`, opts: ()=>[`Vrai`,`Faux`,`Seulement pour les multiples de 3`], cor:0, exp:"Critère."},
+            {t:"Théorème de Fermat", txt: ()=>`Si $p$ premier, $a^{p-1} \\equiv 1 \\pmod{p}$ pour tout $a$ non divisible par $p$.`, opts: ()=>[`Vrai (Fermat)`,`Faux`,`Seulement pour $a=1$`], cor:0, exp:"Petit théorème de Fermat."},
+            {t:"Indicateur d'Euler", txt: ()=>`$\\phi(n)$ est le nombre d'entiers inférieurs à $n$ et premiers avec $n$.`, opts: ()=>[`Vrai`,`Faux`,`C'est le nombre de diviseurs`], cor:0, exp:"Définition."},
+            {t:"Théorème des restes chinois", txt: ()=>`Si $m$ et $n$ premiers entre eux, le système $x\\equiv a [m]$, $x\\equiv b [n]$ a une unique solution modulo $mn$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a=b$`], cor:0, exp:"Théorème chinois."},
+            {t:"Nombres premiers jumeaux", txt: ()=>`Deux nombres premiers jumeaux sont de la forme $(p, p+2)$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $p=3$`], cor:0, exp:"Définition."},
+            {t:"Crible d'Ératosthène", txt: ()=>`Le crible d'Ératosthène permet de trouver tous les nombres premiers jusqu'à $N$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement les multiples de 2`], cor:0, exp:"Méthode."},
+            {t:"Infinité des nombres premiers", txt: ()=>`Il existe une infinité de nombres premiers.`, opts: ()=>[`Vrai (Euclide)`,`Faux`,`On ne sait pas`], cor:0, exp:"Euclide."},
+            {t:"Divisibilité par 7 (critère)", txt: ()=>`Un nombre est divisible par 7 si la différence entre le double de son dernier chiffre et le nombre formé par les autres chiffres est divisible par 7.`, opts: ()=>[`Vrai`,`Faux`,`C'est un mythe`], cor:0, exp:"Critère."},
+            {t:"Congruence modulo 10", txt: (i)=>`Le dernier chiffre de $7^{${i+2}}$ est :`, opts: (i)=>{const ld = [7,9,3,1]; return [`$${ld[(i+2)%4]}$`,`$7$`,`$1$`]}, cor:0, exp:"Cyclicité des puissances de 7."},
+            {t:"Équation $ax+by=c$", txt: (i)=>`L'équation $${i+2}x+${Math.floor(i*1.5)+1}y=1$ admet des solutions entières ssi $\\gcd(${i+2},${Math.floor(i*1.5)+1})=1$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a$ et $b$ positifs`], cor:0, exp:"Bézout."},
+            {t:"Division euclidienne : unicité", txt: ()=>`Le quotient et le reste de la division euclidienne sont uniques.`, opts: ()=>[`Vrai`,`Faux`,`Seulement pour les entiers naturels`], cor:0, exp:"Unicité."},
+            {t:"PGCD de deux nombres consécutifs", txt: ()=>`$PGCD(n, n+1) = 1$.`, opts: ()=>[`Vrai`,`Faux`,`$=2$`], cor:0, exp:"Toujours 1."}
+        ],
+        "Nombre complexe et géométrie du plan": [
+            {t:"Module d'un nombre complexe", txt: (i)=>{const re=i+2, im=Math.floor(i*1.5)+1; return `Soit $z = ${re} + ${im}i$. $|z| =$ ?`}, opts: (i)=>{const re=i+2, im=Math.floor(i*1.5)+1; const mod=Math.sqrt(re*re+im*im).toFixed(2); return [`$${mod}$`,`$${re+im}$`,`$1$`]}, cor:0, exp:(i)=>{const re=i+2, im=Math.floor(i*1.5)+1; const mod=Math.sqrt(re*re+im*im).toFixed(2); return `$|z| = \\sqrt{${re}^2+${im}^2} = ${mod}$.`}},
+            {t:"Conjugué", txt: (i)=>`Quel est le conjugué de $z = ${i+2} + ${Math.floor(i*1.5)+1}i$ ?`, opts: (i)=>[`$${i+2} - ${Math.floor(i*1.5)+1}i$`,`$${i+2} + ${Math.floor(i*1.5)+1}i$`,`$-${i+2} - ${Math.floor(i*1.5)+1}i$`], cor:0, exp:"Changer le signe de la partie imaginaire."},
+            {t:"Argument", txt: (i)=>{const re=i+2, im=Math.floor(i*1.5)+1; const arg=Math.atan2(im,re).toFixed(2); return `Un argument de $z = ${re} + ${im}i$ (rad) est environ :`}, opts: (i)=>{const re=i+2, im=Math.floor(i*1.5)+1; const arg=Math.atan2(im,re).toFixed(2); return [`$${arg}$`,`$0$`,`$\\pi$`]}, cor:0, exp:(i)=>{const re=i+2, im=Math.floor(i*1.5)+1; const arg=Math.atan2(im,re).toFixed(2); return `$\\theta = \\arctan(${im}/${re}) = ${arg}$.`}},
+            {t:"Forme trigonométrique", txt: (i)=>{const re=i+2, im=Math.floor(i*1.5)+1; const mod=Math.sqrt(re*re+im*im).toFixed(2); return `Forme trigonométrique de $z = ${re} + ${im}i$ :`}, opts: (i)=>{const mod=Math.sqrt((i+2)**2+(Math.floor(i*1.5)+1)**2).toFixed(2); return [`$${mod}(\\cos\\theta + i\\sin\\theta)$`,`$${i+2}+${Math.floor(i*1.5)+1}i$`,`$e^{i\\theta}$`]}, cor:0, exp:"Avec $\\theta$ argument."},
+            {t:"Produit $z\\overline{z}$", txt: (i)=>{const re=i+2, im=Math.floor(i*1.5)+1; const mod2=(re*re+im*im).toFixed(2); return `Pour $z = ${re} + ${im}i$, $z\\overline{z} =$ ?`}, opts: (i)=>{const re=i+2, im=Math.floor(i*1.5)+1; const mod2=(re*re+im*im).toFixed(2); return [`$${mod2}$`,`$1$`,`$0$`]}, cor:0, exp:"C'est $|z|^2$."},
+            {t:"Racine carrée de $-1$", txt: ()=>`Une racine carrée de $-1$ est $i$. L'autre est :`, opts: ()=>[`$-i$`,`$1$`,`$-1$`], cor:0, exp:"$i$ et $-i$."},
+            {t:"Rotation", txt: ()=>`$z\\mapsto e^{i\\pi/2}z$ correspond à une rotation d'angle :`, opts: ()=>[`$\\pi/2$`,`$\\pi$`,`$0$`], cor:0, exp:"Multiplier par $e^{i\\theta}$ ajoute $\\theta$."},
+            {t:"Triangle équilatéral", txt: ()=>`Les points $1$, $j$, $j^2$ ($j=e^{2i\\pi/3}$) forment :`, opts: ()=>[`Un triangle équilatéral`,`Un triangle rectangle`,`Un triangle isocèle`], cor:0, exp:"Inscrit dans le cercle unité."},
+            {t:"Équation $z^2+1=0$", txt: ()=>`Les solutions de $z^2+1=0$ sont :`, opts: ()=>[`$i$ et $-i$`,`$1$ et $-1$`,`$0$`], cor:0, exp:"$z^2 = -1$."},
+            {t:"Module d'un produit", txt: ()=>`$|z_1 z_2| = |z_1| |z_2|$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $|z_1|+|z_2|$`], cor:0, exp:"Propriété."},
+            {t:"Argument d'un produit", txt: ()=>`$\\arg(z_1 z_2) = \\arg(z_1) + \\arg(z_2)$ (mod $2\\pi$).`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\arg(z_1) - \\arg(z_2)$`], cor:0, exp:"Propriété."},
+            {t:"Forme exponentielle", txt: ()=>`$e^{i\\theta} = \\cos\\theta + i\\sin\\theta$.`, opts: ()=>[`Vrai (Euler)`,`Faux`,`C'est $\\cosh\\theta + i\\sinh\\theta$`], cor:0, exp:"Formule d'Euler."},
+            {t:"Résolution $z^3=1$", txt: ()=>`Les solutions de $z^3=1$ sont :`, opts: ()=>[`$1, j, j^2$`,`$1, -1$`,`$1$`], cor:0, exp:"Racines cubiques de l'unité."},
+            {t:"Distance entre deux points", txt: ()=>`La distance entre $A(z_A)$ et $B(z_B)$ est $|z_B - z_A|$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $|z_B| - |z_A|$`], cor:0, exp:"Module de la différence."},
+            {t:"Milieu", txt: ()=>`L'affixe du milieu de $[AB]$ est $(z_A+z_B)/2$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\sqrt{z_A z_B}$`], cor:0, exp:"Moyenne des affixes."},
+            {t:"Similitude directe", txt: ()=>`$z\\mapsto az+b$ avec $a\\in\\mathbb{C}^*$ est une similitude directe.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a$ réel`], cor:0, exp:"Définition."},
+            {t:"Conjugué d'un produit", txt: ()=>`$\\overline{z_1 z_2} = \\overline{z_1} \\cdot \\overline{z_2}$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\overline{z_1} + \\overline{z_2}$`], cor:0, exp:"Propriété."},
+            {t:"Inverse d'un complexe", txt: (i)=>{const re=i+2, im=Math.floor(i*1.5)+1; const mod2=re*re+im*im; return `$z = ${re} + ${im}i$. $1/z =$ ?`}, opts: (i)=>{const re=i+2, im=Math.floor(i*1.5)+1; const mod2=re*re+im*im; return [`$\\frac{${re}}{${mod2}} - \\frac{${im}}{${mod2}}i$`,`$\\frac{1}{${re}}+\\frac{1}{${im}}i$`,`$${re}+${im}i$`]}, cor:0, exp:"$1/z = \\overline{z}/|z|^2$."},
+            {t:"Condition d'alignement", txt: ()=>`Trois points $A,B,C$ sont alignés ssi $\\frac{z_C-z_A}{z_B-z_A}$ est réel.`, opts: ()=>[`Vrai`,`Faux`,`C'est imaginaire pur`], cor:0, exp:"Critère."},
+            {t:"Condition d'orthogonalité", txt: ()=>`$(AB) \\perp (AC)$ ssi $\\frac{z_C-z_A}{z_B-z_A}$ est imaginaire pur.`, opts: ()=>[`Vrai`,`Faux`,`C'est réel`], cor:0, exp:"Critère."}
+        ],
+        "Isométrie du plan": [
+            {t:"Translation", txt: (i)=>`Image de $M(x,y)$ par translation de vecteur $\\vec{u}(${i+2},${Math.floor(i*1.5)+1})$ :`, opts: (i)=>[`$(x+${i+2}, y+${Math.floor(i*1.5)+1})$`,`$(-x,-y)$`,`$(x,y)$`], cor:0, exp:"Ajouter les coordonnées."},
+            {t:"Rotation de 90°", txt: ()=>`Rotation de centre $O$, angle $\\pi/2$. L'image de $(x,y)$ est :`, opts: ()=>[`$(-y, x)$`,`$(y, -x)$`,`$(x, -y)$`], cor:0, exp:"$\\pi/2$."},
+            {t:"Symétrie centrale", txt: (i)=>`Symétrie de centre $I(${i+2},${Math.floor(i*1.5)+1})$ : image de $M(x,y)$ ?`, opts: (i)=>[`$(2*${i+2}-x, 2*${Math.floor(i*1.5)+1}-y)$`,`$(x+${i+2}, y+${Math.floor(i*1.5)+1})$`,`$(-x,-y)$`], cor:0, exp:"$I$ milieu de $[MM']$."},
+            {t:"Réflexion axe des abscisses", txt: ()=>`Réflexion par rapport à l'axe des abscisses : $(x,y) \\mapsto$ ?`, opts: ()=>[`$(x, -y)$`,`$(-x, y)$`,`$(y, x)$`], cor:0, exp:"Changer le signe de $y$."},
+            {t:"Composée de deux réflexions", txt: ()=>`La composée de deux réflexions d'axes sécants est une :`, opts: ()=>[`rotation`,`translation`,`symétrie centrale`], cor:0, exp:"Angle double."},
+            {t:"Isométrie et distances", txt: ()=>`Une isométrie conserve les distances.`, opts: ()=>[`Vrai`,`Faux`,`Seulement les translations`], cor:0, exp:"Définition."},
+            {t:"Antidéplacement", txt: ()=>`Une symétrie glissée est un antidéplacement.`, opts: ()=>[`Vrai`,`Faux`,`C'est un déplacement`], cor:0, exp:"Inverse l'orientation."},
+            {t:"Rotation d'angle $\\theta$", txt: ()=>`La rotation de centre $O$ et d'angle $\\theta$ est une isométrie directe.`, opts: ()=>[`Vrai`,`Faux`,`C'est un antidéplacement`], cor:0, exp:"Conserve l'orientation."},
+            {t:"Translation et vecteur", txt: ()=>`La translation de vecteur $\\vec{u}$ est une isométrie directe.`, opts: ()=>[`Vrai`,`Faux`,`C'est un antidéplacement`], cor:0, exp:"Pas de changement d'orientation."},
+            {t:"Symétrie axiale", txt: ()=>`La symétrie par rapport à la droite $y=x$ échange les coordonnées.`, opts: ()=>[`Vrai`,`Faux`,`C'est $(x,-y)$`], cor:0, exp:"$(x,y)\\mapsto(y,x)$."},
+            {t:"Conservation des angles", txt: ()=>`Les isométries conservent les angles géométriques.`, opts: ()=>[`Vrai`,`Faux`,`Seulement les translations`], cor:0, exp:"Propriété."},
+            {t:"Rotation et matrice", txt: ()=>`La matrice d'une rotation d'angle $\\theta$ est $\\begin{pmatrix}\\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta\\end{pmatrix}$.`, opts: ()=>[`Vrai`,`Faux`,`Signes inversés`], cor:0, exp:"Formule."},
+            {t:"Symétrie centrale et homothétie", txt: ()=>`Une symétrie centrale est une homothétie de rapport $-1$.`, opts: ()=>[`Vrai`,`Faux`,`C'est une translation`], cor:0, exp:"$h=-1$."},
+            {t:"Composée de deux translations", txt: ()=>`La composée de deux translations est une translation.`, opts: ()=>[`Vrai`,`Faux`,`C'est une rotation`], cor:0, exp:"Les vecteurs s'ajoutent."},
+            {t:"Rotation et complexe", txt: ()=>`$z\\mapsto e^{i\\theta}z$ traduit une rotation d'angle $\\theta$.`, opts: ()=>[`Vrai`,`Faux`,`C'est une homothétie`], cor:0, exp:"Multiplication par $e^{i\\theta}$."},
+            {t:"Symétrie d'axe $Ox$", txt: ()=>`La symétrie d'axe $Ox$ est donnée par $z\\mapsto \\overline{z}$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $z\\mapsto -\\overline{z}$`], cor:0, exp:"Conjugaison."},
+            {t:"Isométrie et bijection", txt: ()=>`Toute isométrie du plan est une bijection.`, opts: ()=>[`Vrai`,`Faux`,`Seulement les déplacements`], cor:0, exp:"Oui."},
+            {t:"Décomposition d'une isométrie", txt: ()=>`Toute isométrie du plan se décompose en au plus trois réflexions.`, opts: ()=>[`Vrai`,`Faux`,`Deux suffisent`], cor:0, exp:"Théorème."},
+            {t:"Isométries du triangle équilatéral", txt: ()=>`Le groupe des isométries d'un triangle équilatéral a 6 éléments.`, opts: ()=>[`Vrai`,`Faux`,`3 éléments`], cor:0, exp:"$D_3$."},
+            {t:"Conservation du barycentre", txt: ()=>`Les isométries conservent le barycentre.`, opts: ()=>[`Vrai`,`Faux`,`Seulement les translations`], cor:0, exp:"Applications affines."}
+        ],
+        "Calcul intégral": [
+            {t:"Intégrale d'une puissance", txt: (i)=>`$\\int_0^1 x^{${i+2}} dx =$ ?`, opts: (i)=>[`$${(1/(i+3)).toFixed(3)}$`,`$1$`,`$${i+2}$`], cor:0, exp:(i)=>`$1/(n+1)$ avec $n=${i+2}$.`},
+            {t:"Intégration par parties", txt: ()=>`$\\int_0^1 x e^x dx =$ ?`, opts: ()=>[`$1$`,`$e-1$`,`$e$`], cor:0, exp:"$[xe^x]_0^1 - \\int_0^1 e^x dx = 1$."},
+            {t:"Valeur moyenne", txt: ()=>`Valeur moyenne de $f(x)=x^2$ sur $[0,2]$ :`, opts: ()=>[`$4/3$`,`$2$`,`$8/3$`], cor:0, exp:"$\\frac{1}{2}\\int_0^2 x^2 dx = 4/3$."},
+            {t:"Aire sous une courbe", txt: ()=>`Aire entre $y=x$ et l'axe des abscisses pour $x\\in[0,1]$ :`, opts: ()=>[`$1/2$`,`$1$`,`$2$`], cor:0, exp:"$\\int_0^1 x dx = 1/2$."},
+            {t:"Relation de Chasles", txt: ()=>`$\\int_a^c f = \\int_a^b f + \\int_b^c f$ pour tout $a,b,c$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $a<b<c$`], cor:0, exp:"Vraie avec convention de signe."},
+            {t:"Intégrale de fonction paire", txt: ()=>`$\\int_{-1}^{1} x^{2} dx =$ ?`, opts: ()=>[`$\\frac{2}{3}$`,`$0$`,`$\\frac{1}{3}$`], cor:0, exp:"$2\\int_0^1 x^2 dx$."},
+            {t:"Intégrale et aire infinie", txt: ()=>`L'aire sous $y=e^{-x}$ entre $0$ et $+\\infty$ vaut :`, opts: ()=>[`$1$`,`$+\\infty$`,`$0$`], cor:0, exp:"$\\int_0^\\infty e^{-x}dx = 1$."},
+            {t:"Valeur moyenne de $\\cos$", txt: ()=>`Valeur moyenne de $\\cos x$ sur $[0,\\pi]$ :`, opts: ()=>[`$0$`,`$1$`,`$\\frac{2}{\\pi}$`], cor:0, exp:"$\\int_0^\\pi \\cos x dx = 0$."},
+            {t:"Changement de variable $u=\\sin x$", txt: ()=>`$\\int_0^{\\pi/2} \\cos x \\sin^2 x dx =$ ?`, opts: ()=>[`$\\frac{1}{3}$`,`$0$`,`$\\frac{2}{3}$`], cor:0, exp:"$\\int_0^1 u^2 du = 1/3$."},
+            {t:"Intégration par parties (ln)", txt: ()=>`$\\int_0^1 \\ln x dx =$ ?`, opts: ()=>[`$-1$`,`$0$`,`$1$`], cor:0, exp:"$[x\\ln x - x]_0^1 = -1$."},
+            {t:"Théorème fondamental", txt: ()=>`Si $F$ primitive de $f$, $\\int_a^b f = F(b)-F(a)$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $f$ positive`], cor:0, exp:"Théorème."},
+            {t:"Intégrale de Riemann", txt: ()=>`L'intégrale de Riemann est définie pour les fonctions continues par morceaux.`, opts: ()=>[`Vrai`,`Faux`,`Seulement pour les fonctions continues`], cor:0, exp:"Définition."},
+            {t:"Somme de Riemann", txt: ()=>`$\\lim_{n\\to\\infty} \\frac{1}{n} \\sum_{k=1}^n f(k/n) = \\int_0^1 f(x) dx$.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $f$ monotone`], cor:0, exp:"Théorème."},
+            {t:"Intégrale impropre", txt: ()=>`$\\int_1^{+\\infty} \\frac{dx}{x^2}$ converge.`, opts: ()=>[`Vrai, vers $1$`,`Faux, diverge`,`Converge vers $0$`], cor:0, exp:"$=1$."},
+            {t:"Critère de comparaison", txt: ()=>`Si $0\\le f(x)\\le \\frac{1}{x^2}$ pour $x$ grand, $\\int^{\\infty} f$ converge.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si $f$ décroissante`], cor:0, exp:"Comparaison."},
+            {t:"Intégrale et parité", txt: ()=>`Si $f$ est impaire, $\\int_{-a}^a f = 0$.`, opts: ()=>[`Vrai`,`Faux`,`$2\\int_0^a f$`], cor:0, exp:"Propriété."},
+            {t:"Longueur d'un arc", txt: ()=>`Longueur de $y=f(x)$ de $a$ à $b$ = $\\int_a^b \\sqrt{1+f'(x)^2}dx$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $\\int f$`], cor:0, exp:"Formule."},
+            {t:"Volume de révolution", txt: ()=>`Volume engendré par $y=f(x)$ autour de $Ox$ : $\\pi \\int_a^b f(x)^2 dx$.`, opts: ()=>[`Vrai`,`Faux`,`Il manque un facteur 2`], cor:0, exp:"Formule."},
+            {t:"Convergence de $\\int_0^1 \\frac{dx}{\\sqrt{x}}$", txt: ()=>`$\\int_0^1 \\frac{dx}{\\sqrt{x}}$ converge.`, opts: ()=>[`Vrai`,`Faux`,`Diverge`], cor:0, exp:"$=2$."},
+            {t:"Intégrale de Gauss", txt: ()=>`$\\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}$.`, opts: ()=>[`Vrai`,`Faux`,`$=1$`], cor:0, exp:"Résultat célèbre."}
+        ],
+        "Similitudes directes": [
+            {t:"Rapport d'une similitude", txt: (i)=>`$s(z)=${i+2}z+${Math.floor(i*1.5)+1}i$ a pour rapport :`, opts: (i)=>[`$${i+2}$`,`$1$`,`$${Math.floor(i*1.5)+1}$`], cor:0, exp:"Module de $k$."},
+            {t:"Angle d'une similitude", txt: ()=>`Similitude $z\\mapsto e^{i\\pi/3}z$. Son angle est :`, opts: ()=>[`$\\pi/3$`,`$0$`,`$\\pi$`], cor:0, exp:"Argument de $k$."},
+            {t:"Composée de similitudes", txt: ()=>`Composée de deux similitudes de rapports $k_1$ et $k_2$ a pour rapport :`, opts: ()=>[`$k_1 k_2$`,`$k_1 + k_2$`,`$|k_1 - k_2|$`], cor:0, exp:"Multiplication."},
+            {t:"Conservation des angles", txt: ()=>`Une similitude directe conserve les angles orientés.`, opts: ()=>[`Vrai`,`Faux`,`Seulement les longueurs`], cor:0, exp:"Propriété."},
+            {t:"Écriture complexe d'une rotation", txt: ()=>`$z\\mapsto e^{i\\theta}z$ est une similitude directe de rapport :`, opts: ()=>[`$1$`,`$\\theta$`,`$e^{i\\theta}$`], cor:0, exp:"Rotation = rapport 1."},
+            {t:"Forme générale", txt: ()=>`Une similitude directe s'écrit $z\\mapsto az+b$ avec $a\\in\\mathbb{C}^*$.`, opts: ()=>[`Vrai`,`Faux`,`$a$ réel`], cor:0, exp:"Définition."},
+            {t:"Rapport et module", txt: ()=>`Le rapport d'une similitude $z\\mapsto az+b$ est $|a|$.`, opts: ()=>[`Vrai`,`Faux`,`C'est $a$`], cor:0, exp:"Module."},
+            {t:"Angle et argument", txt: ()=>`L'angle d'une similitude $z\\mapsto az+b$ est $\\arg(a)$ (mod $2\\pi$).`, opts: ()=>[`Vrai`,`Faux`,`C'est $a$`], cor:0, exp:"Argument."},
+            {t:"Centre d'une similitude", txt: ()=>`Le centre d'une similitude directe (autre qu'une translation) est le point fixe.`, opts: ()=>[`Vrai`,`Faux`,`Il n'y en a pas`], cor:0, exp:"Point fixe."},
+            {t:"Translation comme similitude", txt: ()=>`Une translation est une similitude directe de rapport 1.`, opts: ()=>[`Vrai`,`Faux`,`Rapport 0`], cor:0, exp:"$z\\mapsto z+b$."},
+            {t:"Similitude et triangle", txt: ()=>`Une similitude transforme un triangle en un triangle semblable.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si elle est directe`], cor:0, exp:"Définition."},
+            {t:"Rapport d'homothétie", txt: ()=>`$z\\mapsto kz$ avec $k>0$ est une homothétie de rapport $k$.`, opts: ()=>[`Vrai`,`Faux`,`C'est une rotation`], cor:0, exp:"$k$ réel."},
+            {t:"Composée rotation et homothétie", txt: ()=>`Toute similitude directe est la composée d'une homothétie et d'une rotation (de même centre).`, opts: ()=>[`Vrai`,`Faux`,`Pas toujours`], cor:0, exp:"Décomposition."},
+            {t:"Écriture réelle", txt: ()=>`$z\\mapsto az+b$ avec $a$ réel >0 est une homothétie-translation.`, opts: ()=>[`Vrai`,`Faux`,`C'est une rotation`], cor:0, exp:"$a$ réel."},
+            {t:"Antisimilitude", txt: ()=>`$z\\mapsto a\\overline{z}+b$ est une similitude indirecte.`, opts: ()=>[`Vrai`,`Faux`,`Directe`], cor:0, exp:"Conjugaison."},
+            {t:"Rapport d'une composition", txt: ()=>`Le rapport de $s_2\\circ s_1$ est le produit des rapports.`, opts: ()=>[`Vrai`,`Faux`,`Somme`], cor:0, exp:"Multiplication."},
+            {t:"Angle d'une composition", txt: ()=>`L'angle de $s_2\\circ s_1$ est la somme des angles.`, opts: ()=>[`Vrai`,`Faux`,`Différence`], cor:0, exp:"Addition."},
+            {t:"Similitude et cercle", txt: ()=>`L'image d'un cercle par une similitude est un cercle.`, opts: ()=>[`Vrai`,`Faux`,`Une ellipse`], cor:0, exp:"Conservation de la forme."},
+            {t:"Rapport et aires", txt: ()=>`Si une similitude a un rapport $k$, les aires sont multipliées par $k^2$.`, opts: ()=>[`Vrai`,`Faux`,`$k$`], cor:0, exp:"$k^2$."},
+            {t:"Similitude et barycentre", txt: ()=>`Les similitudes conservent le barycentre.`, opts: ()=>[`Vrai`,`Faux`,`Seulement les homothéties`], cor:0, exp:"Applications affines."}
+        ],
+        "Équations différentielles": [
+            {t:"Solution générale $y'=ky$", txt: (i)=>`Solution générale de $y'=${i+2}y$ :`, opts: (i)=>[`$Ce^{${i+2}x}$`,`$Cx$`,`$Ce^{x}$`], cor:0, exp:"$y=Ce^{kx}$."},
+            {t:"Équation $y'=ay+b$", txt: (i)=>`Solution particulière constante de $y'=${i+2}y+${Math.floor(i*1.5)+1}$ :`, opts: (i)=>[`$${-Math.floor(i*1.5)+1/(i+2)}$`,`$0$`,`$1$`], cor:0, exp:"$y=c$, $0=a c+b$."},
+            {t:"Problème de Cauchy", txt: ()=>`$y'=2y$, $y(0)=3$. Alors $y(1)=$ ?`, opts: ()=>[`$3e^2$`,`$3e$`,`$e^3$`], cor:0, exp:"$y=3e^{2x}$."},
+            {t:"Solution avec second membre $e^{kx}$", txt: (i)=>`Solution particulière de $y' - y = e^{${i+2}x}$ de la forme $A e^{${i+2}x}$ :`, opts: (i)=>{const A=(1/((i+2)-1)).toFixed(2); return [`$${A}$`,`$1$`,`$0$`]}, cor:0, exp:(i)=>{const A=(1/((i+2)-1)).toFixed(2); return `$A = 1/(${i+2}-1) = ${A}$.`}},
+            {t:"Équation $y''+y=0$", txt: ()=>`Solution générale de $y''+y=0$ :`, opts: ()=>[`$A\\cos x + B\\sin x$`,`$Ae^x+Be^{-x}$`,`$A\\cosh x + B\\sinh x$`], cor:0, exp:"Second ordre."},
+            {t:"Méthode d'Euler", txt: ()=>`La méthode d'Euler est une méthode numérique d'approximation.`, opts: ()=>[`Vrai`,`Faux`,`Exacte`], cor:0, exp:"Approximation."},
+            {t:"Équation $y'=y^2$", txt: ()=>`La solution de $y'=y^2$ avec $y(0)=1$ est $y(x)=1/(1-x)$ sur $]-\\infty,1[$.`, opts: ()=>[`Vrai`,`Faux`,`$y=e^x$`], cor:0, exp:"Résolution par séparation."},
+            {t:"Équation logistique", txt: (i)=>`$y'=y(1-\\frac{y}{${i+2}})$ est une équation logistique.`, opts: ()=>[`Vrai`,`Faux`,`Linéaire`], cor:0, exp:"Modèle de Verhulst."},
+            {t:"Principe de superposition", txt: ()=>`Si $y_1$ et $y_2$ solutions de $y'+ay=0$, alors $y_1+y_2$ aussi.`, opts: ()=>[`Vrai`,`Faux`,`Seulement si coefficients constants`], cor:0, exp:"Linéarité."},
+            {t:"Solution particulière constante", txt: ()=>`Pour $y'+ay=b$, une solution constante existe si $a\\neq 0$.`, opts: ()=>[`Vrai`,`Faux`,`Toujours`], cor:0, exp:"$y=b/a$."},
+            {t:"Équation à variables séparables", txt: ()=>`$y' = y^2$ est à variables séparables.`, opts: ()=>[`Vrai`,`Faux`,`Non`], cor:0, exp:"$dy/y^2 = dx$."},
+            {t:"Solution exponentielle", txt: (i)=>`$y'=${i+2}y$ a pour solution $y=Ce^{${i+2}x}$.`, opts: ()=>[`Vrai`,`Faux`,`$y=Ce^{x}$`], cor:0, exp:"Formule."},
+            {t:"Équation homogène", txt: ()=>`L'équation $y' + p(x)y = 0$ est linéaire homogène.`, opts: ()=>[`Vrai`,`Faux`,`Non linéaire`], cor:0, exp:"Définition."},
+            {t:"Facteur intégrant", txt: ()=>`Pour $y'+p(x)y=q(x)$, le facteur intégrant est $e^{\\int p(x)dx}$.`, opts: ()=>[`Vrai`,`Faux`,`$e^{\\int q}$`], cor:0, exp:"Méthode."},
+            {t:"Solution de $y''-y=0$", txt: ()=>`Solution générale de $y''-y=0$ :`, opts: ()=>[`$Ae^x+Be^{-x}$`,`$A\\cos x+B\\sin x$`,`$Ax+B$`], cor:0, exp:"Équation caractéristique $r^2-1=0$."},
+            {t:"Équation caractéristique", txt: ()=>`Pour $ay''+by'+cy=0$, l'équation caractéristique est $ar^2+br+c=0$.`, opts: ()=>[`Vrai`,`Faux`,`$ar^2+br+c=1$`], cor:0, exp:"Définition."},
+            {t:"Conditions initiales", txt: ()=>`La solution de $y'=y$, $y(0)=1$ est $e^x$.`, opts: ()=>[`Vrai`,`Faux`,`$e^{x-1}$`], cor:0, exp:"Unique."},
+            {t:"Stabilité", txt: ()=>`Les solutions de $y'= -y$ tendent vers 0 quand $x\\to+\\infty$.`, opts: ()=>[`Vrai`,`Faux`,`Vers $+\\infty$`], cor:0, exp:"$e^{-x}\\to0$."},
+            {t:"Équation autonome", txt: ()=>`$y' = f(y)$ est une équation autonome.`, opts: ()=>[`Vrai`,`Faux`,`Non`], cor:0, exp:"Ne dépend pas de $x$."},
+            {t:"Champ de vecteurs", txt: ()=>`Une équation différentielle $y'=f(x,y)$ définit un champ de vecteurs.`, opts: ()=>[`Vrai`,`Faux`,`Non`], cor:0, exp:"Interprétation géométrique."}
+        ]
+    };
+
+    function getRawQuestions(cat) {
+        const bank = questionBank[cat];
+        if (!bank) return [];
+        return bank.map((q, idx) => {
+            const i = idx + 1;
+            try {
+                const txt = typeof q.txt === 'function' ? q.txt(i) : q.txt;
+                const opts = typeof q.opts === 'function' ? q.opts(i) : q.opts;
+                const exp = typeof q.exp === 'function' ? q.exp(i) : q.exp;
+                const diff = i <= 6 ? 'facile' : i <= 13 ? 'moyen' : 'difficile';
+                return { title: q.t, text: txt, difficulty: diff, optsRaw: opts, correctRaw: q.cor, explanation: exp };
+            } catch(e) {
+                console.error(`Erreur catégorie ${cat}, question ${i}:`, e);
+                return { title: "Erreur", text: "Erreur", difficulty: 'facile', optsRaw: ["A","B","C"], correctRaw: 0, explanation: "Erreur" };
+            }
+        });
+    }
+
+    function generateExercises(cat) {
+        const raw = getRawQuestions(cat);
+        return raw.map(q => {
+            const { options, correctIdx } = shuffleOptions(q.optsRaw, q.correctRaw);
+            return {
+                title: q.title,
+                text: q.text,
+                difficulty: q.difficulty,
+                question: { options, correct: correctIdx },
+                explanation: q.explanation
+            };
+        });
+    }
+
+    const adjectivesF = ["Excellent","Bravo","Magnifique","Superbe","Parfait","Génial","Impressionnant","Remarquable","Exceptionnel","Formidable","Brillant","Super","Top","Incroyable","Fabuleux"];
+    const nounsF = ["travail","raisonnement","logique","calcul","réflexion","analyse","maîtrise","compréhension","précision","efficacité","intelligence","méthode","stratégie","rigueur","perspicacité"];
+    const emojisF = ["🌟","👏","🧠","✨","📈","🎉","🤩","💡","🏅","📚","🚀","🎯","💪","🥇","🎨"];
+    const adjectivesE = ["Encore un effort","Ne baisse pas les bras","La persévérance paie","Chaque erreur est une leçon","Tu progresses","La prochaine sera la bonne","Crois en toi","Le chemin est long","Continue","Analyse l'erreur","Tu y es presque","Garde confiance","La rigueur vient avec la pratique","Relis bien l'énoncé","Prends ton temps"];
+    const nounsE = ["","encore","toujours","avec détermination","pas à pas","avec courage","avec patience","avec méthode","avec attention","avec sérieux"];
+    const emojisE = ["💪","🌱","🛤️","📖","📈","🍀","✨","🚶","🔄","🔁","🔍","🎯","🌟","🧘","📄"];
+    function buildSet(adjs, nouns, emojis, count) {
+        const set = new Set();
+        while (set.size < count) {
+            const adj = adjs[Math.floor(Math.random() * adjs.length)];
+            const noun = nouns[Math.floor(Math.random() * nouns.length)];
+            const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+            set.add(noun ? `${adj} ${noun} ! ${emoji}` : `${adj} ! ${emoji}`);
+        }
+        return Array.from(set);
+    }
+    const felicitations = buildSet(adjectivesF, nounsF, emojisF, 250);
+    const encouragements = buildSet(adjectivesE, nounsE, emojisE, 250);
+    function getRandomMessage(isCorrect) { const pool = isCorrect ? felicitations : encouragements; return pool[Math.floor(Math.random() * pool.length)]; }
+
+    let currentCategory = null, currentExercises = [], userAnswers = [];
+    let answeredCount = 0, correctCount = 0;
+    const totalQuestions = 20;
+
+    const filterBar = document.getElementById('filterBar');
+    const exercisesContainer = document.getElementById('exercisesContainer');
+    const scoreFloat = document.getElementById('scoreFloat');
+    const centralMessage = document.getElementById('centralMessage');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalEmoji = document.getElementById('modalEmoji');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalScore = document.getElementById('modalScore');
+    const modalMessage = document.getElementById('modalMessage');
+    const modalContinue = document.getElementById('modalContinue');
+    const modalRetry = document.getElementById('modalRetry');
+
+    function buildFilters() {
+        filterBar.innerHTML = '';
+        categories.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.className = 'filter-btn';
+            btn.textContent = cat;
+            btn.dataset.cat = cat;
+            btn.addEventListener('click', () => { if (currentCategory !== cat) loadLesson(cat); });
+            filterBar.appendChild(btn);
+        });
+    }
+
+    function loadLesson(cat) {
+        currentCategory = cat;
+        currentExercises = generateExercises(cat);
+        userAnswers = new Array(totalQuestions).fill(null);
+        answeredCount = 0; correctCount = 0;
+        updateScoreFloat();
+        renderExercises();
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+        modalOverlay.classList.remove('active');
+        centralMessage.style.animation = 'none';
+        centralMessage.textContent = '';
+        centralMessage.style.opacity = '0';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderMathInElementSafe(el) {
+        try { renderMathInElement(el, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError: false }); } catch(e) {}
+    }
+
+    function renderExercises() {
+        exercisesContainer.innerHTML = '';
+        currentExercises.forEach((ex, idx) => {
+            const card = document.createElement('div');
+            card.className = 'exercise-card';
+            card.id = `ex-${idx}`;
+            card.innerHTML = `
+                <div class="exercise-title">${ex.title} <span style="font-size:0.7rem;color:var(--text-secondary)">(${ex.difficulty})</span></div>
+                <div class="exercise-text">${ex.text}</div>
+                <div class="question-block" id="q-${idx}">
+                    <div class="select-row">
+                        <div class="custom-dropdown" id="dd-${idx}">
+                            <button class="dropdown-btn" id="dd-btn-${idx}" data-dd="${idx}">Choisir une réponse ▾</button>
+                            <div class="dropdown-options" id="dd-options-${idx}">
+                                ${ex.question.options.map((opt, oi) => `<button class="dropdown-option" data-value="${oi}">${opt}</button>`).join('')}
+                            </div>
+                        </div>
+                        <button class="validate-btn" id="val-${idx}" data-q="${idx}">Valider</button>
+                    </div>
+                    <div class="feedback" id="fb-${idx}" style="display:none;"></div>
+                </div>
+            `;
+            exercisesContainer.appendChild(card);
+        });
+        renderMathInElementSafe(exercisesContainer);
+        attachEvents();
+    }
+
+    function attachEvents() {
+        document.querySelectorAll('.dropdown-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const ddId = this.dataset.dd;
+                const opts = document.getElementById(`dd-options-${ddId}`);
+                document.querySelectorAll('.dropdown-options.show').forEach(d => { if (d.id !== `dd-options-${ddId}`) d.classList.remove('show'); });
+                opts.classList.toggle('show');
+                e.stopPropagation();
+            });
+        });
+        document.querySelectorAll('.dropdown-option').forEach(opt => {
+            opt.addEventListener('click', function(e) {
+                const value = this.dataset.value;
+                const parent = this.parentElement;
+                const ddId = parent.id.replace('dd-options-', '');
+                document.getElementById(`dd-btn-${ddId}`).innerHTML = this.innerHTML;
+                document.getElementById(`dd-btn-${ddId}`).dataset.selected = value;
+                parent.classList.remove('show');
+            });
+        });
+        document.addEventListener('click', () => document.querySelectorAll('.dropdown-options.show').forEach(d => d.classList.remove('show')));
+
+        document.querySelectorAll('.validate-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const idx = parseInt(this.dataset.q);
+                const ex = currentExercises[idx];
+                const ddBtn = document.getElementById(`dd-btn-${idx}`);
+                const selected = ddBtn.dataset.selected;
+                const fbDiv = document.getElementById(`fb-${idx}`);
+                if (selected === undefined || selected === null) {
+                    fbDiv.style.display = 'block';
+                    fbDiv.innerHTML = '<span style="color:#ef4444;">Veuillez choisir une réponse.</span>';
+                    renderMathInElementSafe(fbDiv);
+                    return;
+                }
+                const selectedIdx = parseInt(selected);
+                const isCorrect = (selectedIdx === ex.question.correct);
+                if (userAnswers[idx] === null) {
+                    userAnswers[idx] = isCorrect;
+                    answeredCount++;
+                    if (isCorrect) correctCount++;
+                } else {
+                    if (userAnswers[idx] && !isCorrect) correctCount--;
+                    if (!userAnswers[idx] && isCorrect) correctCount++;
+                    userAnswers[idx] = isCorrect;
+                }
+                fbDiv.style.display = 'block';
+                fbDiv.innerHTML = `
+                    <div class="${isCorrect ? 'correct' : 'incorrect'}">${isCorrect ? '✔ Bonne réponse !' : '✘ Incorrect. La bonne réponse était : ' + ex.question.options[ex.question.correct]}</div>
+                    <div class="explanation">${ex.explanation}</div>
+                `;
+                renderMathInElementSafe(fbDiv);
+                ddBtn.disabled = true;
+                this.disabled = true;
+                document.getElementById(`dd-options-${idx}`)?.classList.remove('show');
+                document.querySelectorAll(`#dd-options-${idx} .dropdown-option`).forEach(o => o.disabled = true);
+                updateScoreFloat();
+                showCentralMessage(isCorrect);
+                if (answeredCount === totalQuestions) setTimeout(showFinalModal, 1500);
+            });
+        });
+    }
+
+    function showCentralMessage(isCorrect) {
+        const msg = getRandomMessage(isCorrect);
+        centralMessage.textContent = msg;
+        centralMessage.style.animation = 'none';
+        void centralMessage.offsetHeight;
+        centralMessage.style.animation = 'sparkle 4s ease-out forwards';
+        centralMessage.style.opacity = '1';
+        setTimeout(() => { if (centralMessage.textContent === msg) centralMessage.style.opacity = '0'; }, 4000);
+    }
+
+    function updateScoreFloat() {
+        scoreFloat.textContent = `${correctCount}/${totalQuestions}`;
+        const ratio = answeredCount > 0 ? correctCount / answeredCount : 0;
+        scoreFloat.style.borderColor = ratio >= 0.8 ? '#10b981' : ratio >= 0.5 ? '#fbbf24' : '#e53e3e';
+        scoreFloat.style.color = scoreFloat.style.borderColor;
+        scoreFloat.style.boxShadow = `0 0 20px ${scoreFloat.style.borderColor}80`;
+    }
+
+    function showFinalModal() {
+        const pct = Math.round((correctCount / totalQuestions) * 100);
+        modalScore.textContent = `${correctCount} / ${totalQuestions} (${pct}%)`;
+        let emoji, title, message;
+        if (pct >= 90) { emoji = '🏆'; title = 'Excellent !'; message = 'Maîtrise parfaite.'; }
+        else if (pct >= 70) { emoji = '🎉'; title = 'Très bien !'; message = 'Bon niveau.'; }
+        else if (pct >= 50) { emoji = '📚'; title = 'Pas mal'; message = 'Continuez.'; }
+        else { emoji = '💪'; title = 'Encore un effort'; message = 'Révisez.'; }
+        modalEmoji.textContent = emoji; modalTitle.textContent = title; modalMessage.textContent = message;
+        modalOverlay.classList.add('active');
+    }
+
+    modalContinue.addEventListener('click', () => {
+        modalOverlay.classList.remove('active');
+        currentCategory = null; currentExercises = []; userAnswers = []; answeredCount = 0; correctCount = 0;
+        updateScoreFloat();
+        exercisesContainer.innerHTML = '<p class="invite-message">Choisissez une leçon pour commencer.</p>';
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    });
+    modalRetry.addEventListener('click', () => {
+        modalOverlay.classList.remove('active');
+        if (currentCategory) loadLesson(currentCategory);
+    });
+    modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) modalOverlay.classList.remove('active'); });
+
+    buildFilters();
+    exercisesContainer.innerHTML = '<p class="invite-message">Choisissez une leçon pour commencer.</p>';
+    updateScoreFloat();
+})();
+</script>
+</body>
+</html>
